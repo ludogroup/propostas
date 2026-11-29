@@ -253,7 +253,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
 <header class="top">
   <div class="brand" id="marca" role="img" aria-label="Ludo"></div>
   <h1>Gerador de propostas</h1>
-  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V182</span> · preços travados</span>
+  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V183</span> · preços travados</span>
   <span class="sp"></span>
   <button type="button" class="btn ghost" id="btn-nova"><span class="l">Nova proposta</span><span class="c">Nova</span></button>
   <button type="button" class="btn top-primary" id="btn-pdf"><span class="l">Baixar PDF</span><span class="c">PDF</span></button>
@@ -370,7 +370,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
 
   /* ---------- Regras gerais (travadas) ---------- */
   var RULES = {
-    versao: 'V182',
+    versao: 'V183',
     adSetup: 797,
     /* Rating (coluna R da planilha). Na plataforma cada produto tem o seu rating, escolhido logo abaixo do produto. Uso interno: não aparece na proposta. */
     rating: { AAA: 1.0, AA: 1.1, A: 1.2, B: 1.3, C: 1.4, D: 1.5 },
@@ -424,7 +424,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
      rk = chave antiga do rating (por item ou por grupo). Hoje o rating é sempre por produto; rk só serve para ler rascunhos antigos.
      Marcas de item (espelham particularidades da planilha):
        foraDaContagem  não entra na contagem do desconto por quantidade (GCAP: célula I795 fixa em FALSO)
-       semParcela      recebe só o cashback, sem o desconto do parcelamento (Consultoria: S808, igual às linhas de A&D)
+       semParcela      recebe só o cashback, sem o desconto do parcelamento (até a V182, a Consultoria; na V183 ela passou a receber o desconto do parcelamento e nenhum produto usa mais)
        resumo          descrição curta usada no formulário e no anexo de serviços não selecionados
        guia            descrição curta escrita para os produtos sem texto na planilha; vale no formulário, na proposta e no anexo
        dica            instrução para quem preenche (só no formulário)
@@ -465,9 +465,12 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
             'Orientação e suporte na alocação de capital.',
             'Análise da previdência social e/ou complementar.' ] }
         ] },
-        { title: 'Planejamento tributário PF', rk: 'people.irpf', items: [
-          { id: 'people.irpf', label: 'Análise do IRPF e planejamento tributário da PF', qty: { def: 1 }, calc: oneoff(970), mensalText: '20% da restituição',
-            note: 'Com plano de ação e simulação. Estratégias como PGBL, saúde, dependentes, educação, livro caixa, entre outras.' }
+        /* V183: o grupo passou a se chamar "Planejamento & Estudos (outros)" (linha 660) e recebeu o Personal Finance (linha 662),
+           que estava na frente XII. O id antigo foi mantido para os rascunhos guardados continuarem valendo. */
+        { title: 'Planejamento & Estudos (outros)', rk: 'people.irpf', items: [
+          { id: 'people.irpf', label: 'Tributário PF: análise do IRPF e planejamento tributário da PF', qty: { def: 1 }, calc: oneoff(970), mensalText: '20% da restituição',
+            note: 'Com plano de ação e simulação. Estratégias como PGBL, saúde, dependentes, educação, livro caixa, entre outras.' },
+          { id: 'multi.finance', rk: 'multi', label: 'Personal Finance (especialista em dívidas)', note: 'Análise e mapeamento das dívidas, simulação e projeção de parcelas, modelagem de alternativas.', qty: { def: 10 }, calc: oneoff(270) }
         ] }
       ]
     },
@@ -516,11 +519,11 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       ad: 'Análise e Diagnóstico de linhas de crédito.',
       groups: [
         { items: [
-          { id: 'credex.aquisicao', rk: 'credex.aquisicao', label: 'Aquisição e/ou análise de linhas de crédito', resumo: 'Análise de viabilidade, estudo do parcelamento, estudo de mercado e orçamentos de linhas de crédito.', base: { def: 1000000, label: 'Valor do crédito' }, calc: { type: 'pct', pct: 0.001, mult: true }, bullets: [
+          { id: 'credex.aquisicao', rk: 'credex.aquisicao', label: 'Personal Banker', resumo: 'Análise de viabilidade, estudo do parcelamento, estudo de mercado e orçamentos de linhas de crédito.', base: { def: 1000000, label: 'Valor do crédito' }, calc: { type: 'pct', pct: 0.001, mult: true }, bullets: [
             'Análise de viabilidade de aquisição (poder x capacidade) e/ou portabilidades para redução de taxas ou do valor das parcelas.',
             'Estudo do parcelamento (parcela projetada x orçamento ajustado).',
-            'Estudo de mercado (estratégia de aquisição: à vista, financiamento, consórcio, etc.).',
-            'Orçamentos para aquisição (linhas de crédito / Agente Personal Banker).' ] }
+            'Estudo de mercado de linhas e alternativas de crédito.',
+            'Orçamentos de linhas de crédito.' ] }
         ] },
         { title: 'Linhas de crédito & câmbio', items: [
           { id: 'credex.financiamento', label: 'Financiamento', guia: 'Intermediação de linhas de financiamento para a aquisição de bens.', calc: { type: 'free' } },
@@ -570,7 +573,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
           /* V181 (linha 737): fórmula por patrimônio. Implementação = curva Wealth do patrimônio x 200%; sem mensalidade. */
           { id: 'at.holdingcom', label: 'Holding patrimonial com integralização de bens', note: 'Sem emissão de NFs.', base: { def: 2000000, label: 'Patrimônio a integralizar', curto: 'Patrimônio' }, calc: { type: 'curveSetup', a: WEALTH.a, b: WEALTH.b, pct: 2 } },
           { id: 'at.spe', label: 'SPE ou SCP', note: 'Estruturas específicas.', qty: { def: 1 }, calc: unit(570, 1.5) },
-          { id: 'at.offshore', label: 'Offshore', note: 'Consulta internacional para gestão patrimonial (consultar tabela por país).', calc: { type: 'consult' } },
+          { id: 'at.offshore', label: 'Offshore', note: 'Estrutura internacional para gestão patrimonial (consultar tabela por país).', calc: { type: 'consult' } },
           { id: 'at.trust', label: 'Trust', note: 'Estrutura internacional para investimento de capital financeiro.', qty: { def: 1 }, calc: unit(275, 20) }
         ] },
         { title: 'Planejamento tributário PJ', rk: 'at.pt', items: [
@@ -626,6 +629,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
         ] },
         { title: 'Assessoria jurídica', rk: 'law.assessoria', items: [
           { id: 'law.mapeamento', label: 'Mapeamento e análise de riscos e passivos jurídicos do CPF ou CNPJ (diretos e indiretos)', guia: 'Levantamento de processos, pendências e restrições ligados ao CPF ou CNPJ, com análise dos riscos.', qty: { def: 10 }, calc: oneoff(270) },
+          /* V183: Monitoramento (linha 784) e Personal Lawyer (linha 785) vieram da frente XII; os ids antigos foram mantidos. */
+          { id: 'multi.monitor', rk: 'multi', label: 'Monitoramento e acompanhamento de processos, CPF, CNPJ e score bancário', guia: 'Acompanhamento de processos, da situação do CPF e do CNPJ e do score bancário.', qty: { def: 1 }, calc: oneoff(47) },
+          { id: 'multi.lawyer', rk: 'multi', label: 'Personal Lawyer (advogado)', note: 'Negociação, intermediação e tramitação da execução de dívidas entre as partes.', qty: { def: 10 }, calc: oneoff(500) },
           { id: 'law.consulta', label: 'Reunião de consulta jurídica', guia: 'Reunião com advogado para orientação jurídica sobre um tema específico.', qty: { def: 10 }, calc: oneoff(470) },
           { id: 'law.contratos', label: 'Análise de contratos e minutas', guia: 'Revisão jurídica de contratos e minutas, com apontamento de riscos e ajustes.', qty: { def: 5 }, calc: oneoff(570) },
           { id: 'law.elaboracao', label: 'Elaboração de contratos e minutas', guia: 'Redação de contratos e minutas sob medida.', qty: { def: 1 }, calc: oneoff(970) }
@@ -662,18 +668,13 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     },
     {
       id: 'multi', roman: 'XII', name: 'Ludo Group', sub: 'Multidisciplinar',
-      /* Esta frente não tem linha de A&D. No lugar entra a Consultoria por hora (linhas 808 e 809): R$ 370 por hora.
-         V182: ganhou o bloco "(outros serviços)" (linhas 815 a 819), com nome e valores digitados por quem monta a proposta. */
+      /* Esta frente não tem linha de A&D. Na V183 ela ficou com um só grupo, "(outros serviços)" (linhas 810 a 815): a Consultoria por hora
+         (R$ 370 por hora, agora com o desconto do parcelamento como os demais) e as linhas livres, com nome e valores digitados por quem
+         monta a proposta. O grupo "Planejamento de reestruturação de dívidas" saiu: seus produtos foram para a People, a Law e a CredEx. */
       outros: true,
       groups: [
-        { items: [
-          { id: 'multi.consultoria', rk: 'multi.consultoria', label: 'Consultoria', note: 'Horas técnicas adicionais para estudos, pesquisas, planejamentos, entre outros.', qty: { def: 10, unit: 'horas' }, calc: oneoff(370), semParcela: true }
-        ] },
-        { title: 'Planejamento de reestruturação de dívidas', rk: 'multi', items: [
-          { id: 'multi.finance', label: 'Personal Finance (especialista em dívidas)', note: 'Análise e mapeamento das dívidas, simulação e projeção de parcelas, modelagem de alternativas.', qty: { def: 10 }, calc: oneoff(270) },
-          { id: 'multi.lawyer', label: 'Personal Lawyer (advogado)', note: 'Negociação, intermediação e tramitação entre as partes.', qty: { def: 10 }, calc: oneoff(500) },
-          { id: 'multi.banker', label: 'Personal Banker (correspondente bancário)', note: 'Análise e orçamento de linhas de crédito.', qty: { def: 10 }, calc: oneoff(100) },
-          { id: 'multi.monitor', label: 'Monitoramento e acompanhamento de processos, CPF, CNPJ e score bancário', guia: 'Acompanhamento de processos, da situação do CPF e do CNPJ e do score bancário.', qty: { def: 1 }, calc: oneoff(47) }
+        { title: 'Outros serviços', rk: 'multi', items: [
+          { id: 'multi.consultoria', rk: 'multi.consultoria', label: 'Consultoria', note: 'Horas técnicas adicionais para estudos, pesquisas, planejamentos, entre outros.', qty: { def: 10, unit: 'horas' }, calc: oneoff(370) }
         ] }
       ]
     }
@@ -945,7 +946,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       /* Outros serviços: o valor digitado é o valor final (colunas T e U da planilha), sem rating e sem descontos. Cada linha conta como item (I636). */
       if (bu.outros) outrosValidos(st).forEach(function (o, i) {
         var linha = { id: bu.id + '.outro.' + (i + 1), label: o.nome, note: o.desc || undefined, setup: o.setup, mensal: o.mensal, manual: true, baseLabel: '', baseText: '' };
-        if (i === 0) linha.groupTitle = 'Outros serviços';
+        /* O título do grupo aparece uma vez só: se a Consultoria (mesmo grupo) está na proposta, ele já veio com ela. */
+        if (i === 0 && !b.lines.some(function (l) { return l.groupTitle === 'Outros serviços'; })) linha.groupTitle = 'Outros serviços';
         b.lines.push(linha); b.count++;
         b.setup += o.setup; b.mensal += o.mensal;
         tot.setupGross += o.setup; tot.setupQd += o.setup; tot.setupCb += o.setup; tot.setup += o.setup;
@@ -1691,8 +1693,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       });
       /* Campo livre de outros serviços (linhas 815 a 819 da planilha): as linhas são montadas em montarOutros(). */
       if (bu.outros) {
-        body.append(el('div', { class: 'grp' }, el('span', { text: 'Outros serviços' })),
-          el('p', { class: 'outros-hint', text: 'Campo livre para serviços fora da tabela, até ' + L.RULES.maxOutros + '. Preencha o nome do produto, a descrição e os valores. Os valores entram na proposta como digitados, sem rating e sem descontos. Cada serviço com nome conta como um item no desconto por quantidade.' }),
+        /* Na V183 a Consultoria fica no mesmo grupo: o título "Outros serviços" já veio do catálogo. */
+        if (!bu.groups.some(function (g) { return g.title === 'Outros serviços'; })) body.append(el('div', { class: 'grp' }, el('span', { text: 'Outros serviços' })));
+        body.append(el('p', { class: 'outros-hint', text: 'Campo livre para serviços fora da tabela, até ' + L.RULES.maxOutros + '. Preencha o nome do produto, a descrição e os valores. Os valores entram na proposta como digitados, sem rating e sem descontos. Cada serviço com nome conta como um item no desconto por quantidade.' }),
           el('div', { id: 'outros' }),
           el('button', { type: 'button', class: 'btn small', id: 'btn-outro', text: 'Adicionar serviço' }));
       }
