@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proposta Ludo Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: barra de marca fixa no topo; à esquerda, o resumo dos valores fixo acima do formulário em etapas; à direita, a prévia da proposta em A4. Cada lado tem rolagem própria. */
+  --bg: #eef0f5;
+  --surface: #ffffff;
+  --surface-2: #f5f6fa;
+  --stage: #d7dbe5;
+  --ink: #111c33;
+  --muted: #5a6477;
+  --line: #dce0e9;
+  --navy: #00214d;
+  --accent: #3f5df0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e9edff;
+  --caramel: #8a6f54;
+  --danger: #b3261e;
+  --font-display: 'Poppins', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-body: 'Poppins', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1322; --surface: #111c31; --surface-2: #16233c; --stage: #060c17; --ink: #e8ecf5; --muted: #9aa6ba; --line: #25334f;
+    --navy: #00214d; --accent: #8ea1ff; --accent-ink: #0a1322; --accent-soft: #1b2a55; --caramel: #c5a98c; --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1322; --surface: #111c31; --surface-2: #16233c; --stage: #060c17; --ink: #e8ecf5; --muted: #9aa6ba; --line: #25334f;
+  --navy: #00214d; --accent: #8ea1ff; --accent-ink: #0a1322; --accent-soft: #1b2a55; --caramel: #c5a98c; --danger: #ff8a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 10px 20px; background: var(--navy); color: #e9edf5; }
+.brand { display: flex; align-items: center; color: #bfbfbf; }
+.brand svg { display: block; height: 30px; width: auto; }
+.top h1 { margin: 0; font-size: 14px; font-weight: 400; color: #e9edf5; padding-left: 16px; border-left: 1px solid rgba(255,255,255,.22); }
+.lock { font-size: 11.5px; color: #cfd6e6; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.top .sp { flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: rgba(255,255,255,.3); color: #e9edf5; }
+.btn.ghost:hover { border-color: #ffffff; }
+.btn.top-primary { background: #5271ff; border-color: #5271ff; color: #ffffff; }
+.btn.top-send { background: #ffffff; border-color: #ffffff; color: #00214d; }
+.btn.top-send:hover { background: #e9edff; border-color: #e9edff; }
+.btn .c { display: none; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+.btn.small { padding: 4px 10px; font-size: 12.5px; }
+
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(380px, 540px) minmax(0, 1fr); }
+.side { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.form { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 48px 20px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.card > header { display: flex; align-items: center; gap: 10px; padding: 12px 16px 0; }
+.step { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+.card h2 { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 500; text-wrap: balance; }
+.card .hint { margin: 2px 16px 0 48px; color: var(--muted); font-size: 12.5px; }
+.card .body { padding: 12px 16px 16px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.grid .span2 { grid-column: 1 / -1; }
+.grid.base { align-items: end; }
+.f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f > label, .f > .lbl { font-size: 12px; color: var(--muted); }
+.f small { color: var(--muted); font-size: 11.5px; }
+.f small.warn { color: var(--danger); }
+.f small[hidden] { display: none; }
+.fine { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+input[type="text"], input[type="password"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], select, textarea {
+  width: 100%; min-width: 0; height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
+}
+textarea { height: auto; min-height: 96px; resize: vertical; line-height: 1.5; }
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input[aria-invalid="true"] { border-color: var(--danger); }
+a.btn { display: inline-block; text-decoration: none; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; margin: 0; }
+.money { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); height: 36px; overflow: hidden; }
+.money:hover { border-color: var(--muted); }
+.money:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.money span { padding: 0 2px 0 10px; color: var(--muted); font-size: 12.5px; }
+.money input { border: 0; height: 34px; padding-left: 4px; background: transparent; outline: none; font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; height: 36px; }
+.seg label { display: flex; align-items: center; padding: 0 14px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.seg label + label { border-left: 1px solid var(--line); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip b { color: var(--ink); font-weight: 500; }
+.check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+.notice { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); border: 1px solid transparent; font-size: 13px; }
+.notice .sp { flex: 1; min-width: 12px; }
+.notice[hidden] { display: none; }
+
+.bus { padding: 4px 0 0; }
+details.bu { border-top: 1px solid var(--line); }
+details.bu > summary { display: flex; align-items: center; gap: 10px; padding: 11px 16px; cursor: pointer; list-style: none; }
+details.bu > summary::-webkit-details-marker { display: none; }
+details.bu > summary::before { content: ''; flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; }
+details.bu[open] > summary::before { transform: rotate(45deg); }
+.roman { flex: none; width: 26px; font-size: 11px; font-weight: 600; color: var(--caramel); }
+.bu-t { min-width: 0; display: flex; flex-direction: column; }
+.bu-name { font-weight: 500; }
+.bu-sub { color: var(--muted); font-size: 12px; }
+.bu-sum { margin-left: auto; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+details.bu.has .bu-sum { color: var(--accent); font-weight: 500; }
+.bu-body { padding: 0 16px 14px 59px; }
+.bu-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 2px 0 10px; }
+.grp { margin: 14px 0 2px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.item .extra select { width: auto; height: 30px; padding: 2px 6px; font-size: 12.5px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.item .lab { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.item .lab input { margin-top: 3px; }
+.item .note { grid-column: 1; margin-left: 25px; color: var(--muted); font-size: 12px; }
+.item .price { grid-column: 2; grid-row: 1 / span 2; max-width: 172px; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+.item .price b { white-space: nowrap; }
+.item.on .price { color: var(--ink); }
+.item.on .price b { font-weight: 500; }
+.item .price b { font-weight: 400; }
+/* Campos do produto marcado, um abaixo do outro: o rating primeiro e, depois dele, o valor ou a quantidade. */
+.item .extra { grid-column: 1 / -1; margin: 8px 0 2px 25px; display: none; grid-template-columns: max-content max-content; justify-content: start; justify-items: start; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--muted); }
+.item.on .extra { display: grid; }
+.item .extra .money, .item .extra input[type="number"] { width: 170px; height: 32px; }
+.item .extra .money input { height: 30px; }
+.item .extra input[type="number"] { width: 90px; }
+.item .extra input.pct { width: 170px; height: 32px; }
+.item .extra .extra-hint { grid-column: 1 / -1; max-width: 330px; font-size: 11.5px; color: var(--muted); }
+.item .note.dica { font-style: italic; }
+/* Outros serviços: campo livre da frente XII, uma caixa por serviço. */
+.outros-hint { margin: 4px 0 10px; color: var(--muted); font-size: 12px; }
+.outro { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin: 0 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.outro textarea { min-height: 58px; }
+.outro-v { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.outro-v .btn { height: 36px; }
+
+.stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--stage); border-left: 1px solid var(--line); }
+/* Resumo dos valores: fica acima do formulário (barra lateral) e não rola com ele. */
+.totals { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--surface); border-bottom: 1px solid var(--line); }
+.tot { padding: 10px 14px 11px; border-right: 1px solid var(--line); min-width: 0; }
+.tot:last-child { border-right: 0; }
+.tot .k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tot .v { font-family: var(--font-display); font-weight: 300; font-size: 20px; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.tot .s { font-size: 11px; line-height: 1.3; color: var(--muted); }
+.tot.setup { background: var(--accent); color: var(--accent-ink); border-right: 0; }
+.tot.setup .k, .tot.setup .s { color: inherit; }
+.tot.dark { background: var(--navy); color: #fffff9; border-right: 0; }
+.tot.dark .k, .tot.dark .s { color: #bfc8da; }
+.stagebar { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 6px 20px; min-height: 42px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.status { font-size: 12px; color: var(--muted); text-align: right; }
+.zoom { display: inline-flex; align-items: center; gap: 4px; }
+.zoom button { height: 28px; min-width: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; font-size: 13px; line-height: 1; font-variant-numeric: tabular-nums; }
+.zoom button:hover { border-color: var(--accent); }
+.zoom button[disabled] { opacity: .45; cursor: not-allowed; }
+.zoom #zm-valor { min-width: 56px; font-size: 12px; }
+/* As páginas ficam centralizadas e, com zoom, a área rola também para os lados (por isso não é uma coluna flex centralizada). */
+.pages { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
+canvas.page { display: block; margin: 0 auto 16px; width: 100%; max-width: 720px; height: auto; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 10px 28px rgba(0,0,0,.14); }
+canvas.page:last-child { margin-bottom: 0; }
+.empty { max-width: 460px; margin: 40px auto; padding: 20px; text-align: center; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.empty b { color: var(--ink); font-weight: 500; display: block; margin-bottom: 4px; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13px; max-width: min(92vw, 560px); z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.toast[hidden] { display: none; }
+
+/* Janela do envio: conferência, andamento e resultado. */
+dialog.dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); overflow: hidden; }
+dialog.dlg[open] { display: flex; flex-direction: column; }
+dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
+.dlg-h { flex: none; padding: 18px 20px 0; }
+.dlg-h h2 { margin: 0; font-family: var(--font-display); font-size: 17px; font-weight: 500; text-wrap: balance; outline: none; }
+.dlg-b { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px 4px; display: flex; flex-direction: column; gap: 12px; }
+.dlg-b p { margin: 0; }
+.dlg-p { font-size: 13.5px; }
+.dlg-note { font-size: 12.5px; color: var(--muted); }
+.dlg-warn { font-size: 12.5px; padding: 10px 12px; border-radius: 10px; background: rgba(179, 38, 30, .09); border: 1px solid rgba(179, 38, 30, .32); }
+.dlg-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
+.dlg-links a { color: var(--accent); }
+.dlg-links:empty { display: none; }
+.dlg-f { flex: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 14px 20px 18px; }
+.dlg-f[hidden] { display: block; padding: 0 0 18px; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 13px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.kv dd small { display: block; color: var(--muted); font-size: 11.5px; }
+.msg { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-family: var(--font-body); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 252px; overflow: auto; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.steps li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.steps .ic { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 11px; line-height: 1; }
+.steps li.doing { color: var(--ink); }
+.steps li.doing .ic { border-color: var(--accent); border-top-color: transparent; animation: gira .8s linear infinite; }
+.steps li.done { color: var(--ink); }
+.steps li.done .ic { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.steps li.done .ic::before { content: '\2713'; }
+.steps li.fail { color: var(--danger); }
+.steps li.fail .ic { border-color: var(--danger); color: var(--danger); }
+.steps li.fail .ic::before { content: '\00d7'; font-size: 14px; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 980px) {
+  html, body { height: auto; }
+  body { display: block; }
+  .top { position: sticky; top: 0; z-index: 5; padding: 10px 16px; min-height: 56px; }
+  .top h1 { display: none; }
+  .app { display: block; }
+  .side { display: block; }
+  .form { overflow: visible; padding: 16px; }
+  .stage { border-left: 0; border-top: 1px solid var(--line); }
+  .pages { overflow-x: auto; overflow-y: visible; padding: 16px; }
+  .totals { position: sticky; top: 56px; z-index: 4; }
+}
+@media (max-width: 720px) { .lock { display: none; } }
+@media (max-width: 520px) {
+  .grid, .bu-opts { grid-template-columns: 1fr; }
+  .bu-body { padding-left: 16px; }
+  .top .btn .l { display: none; }
+  .top .btn .c { display: inline; }
+  .brand svg { height: 26px; }
+  .top { flex-wrap: nowrap; gap: 8px; }
+  .top .btn { padding: 7px 10px; font-size: 13px; }
+  .tot { padding: 8px 10px 9px; }
+  .tot .k { font-size: 9px; letter-spacing: .04em; }
+  .tot .v { font-size: 16px; }
+  .tot .s { font-size: 10.5px; }
+  .item .extra { grid-template-columns: max-content minmax(0, 1fr); }
+  .outro-v { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .outro-v .btn { grid-column: 1 / -1; justify-self: start; }
+  details.bu > summary { flex-wrap: wrap; row-gap: 2px; }
+  .bu-sum { flex-basis: 100%; margin-left: 53px; text-align: left; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .steps li.doing .ic { animation: none; border-top-color: var(--accent); border-style: dotted; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="marca" role="img" aria-label="Ludo"></div>
+  <h1>Gerador de propostas</h1>
+  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V182</span> · preços travados</span>
+  <span class="sp"></span>
+  <button type="button" class="btn ghost" id="btn-nova"><span class="l">Nova proposta</span><span class="c">Nova</span></button>
+  <button type="button" class="btn top-primary" id="btn-pdf"><span class="l">Baixar PDF</span><span class="c">PDF</span></button>
+  <button type="button" class="btn top-send" id="btn-enviar" title="Envia a proposta por e-mail ao cliente, com cópia para o consultor, e registra no Notion.">Enviar</button>
+</header>
+
+<main class="app">
+  <div class="side">
+  <div class="totals" role="group" aria-label="Resumo dos valores">
+    <div class="tot setup"><div class="k">Implementação</div><div class="v" id="t-setup">R$ 0,00</div><div class="s" id="t-setup-s">&nbsp;</div></div>
+    <div class="tot dark"><div class="k">Assinatura mensal</div><div class="v" id="t-mensal">R$ 0,00</div><div class="s">por mês</div></div>
+    <div class="tot"><div class="k">1º ano (interno)</div><div class="v" id="t-ano">R$ 0,00</div><div class="s" id="t-ano-s">implementação + 12 meses</div></div>
+  </div>
+  <form class="form" id="form" novalidate autocomplete="off">
+    <div class="notice" id="aviso-exemplo" hidden>
+      <span>Exemplo com dados fictícios. Para criar uma proposta real, comece em branco.</span>
+      <span class="sp"></span>
+      <button type="button" class="btn small" id="btn-branco">Começar em branco</button>
+    </div>
+
+    <section class="card" aria-labelledby="h-cliente">
+      <header><span class="step">1</span><h2 id="h-cliente">Cliente e proposta</h2></header>
+      <div class="body grid">
+        <div class="f span2"><label for="cli-nome">Nome do cliente</label><input type="text" id="cli-nome" data-path="cliente.nome" data-kind="text" required></div>
+        <div class="f"><label for="cli-empresa">Empresa (opcional)</label><input type="text" id="cli-empresa" data-path="cliente.empresa" data-kind="text"></div>
+        <div class="f"><label for="cli-doc">CPF ou CNPJ</label><input type="text" id="cli-doc" data-path="cliente.doc" data-kind="text" data-fmt="doc" autocomplete="off" placeholder="000.000.000-00"><small class="warn" id="doc-hint" hidden></small></div>
+        <div class="f"><label for="cli-email">E-mail</label><input type="email" id="cli-email" data-path="cliente.email" data-kind="text" autocomplete="off"><small class="warn" id="email-hint" hidden></small></div>
+        <div class="f"><label for="cli-telefone">Telefone</label><input type="tel" id="cli-telefone" data-path="cliente.telefone" data-kind="text" data-fmt="tel" placeholder="(11) 90000-0000" autocomplete="off"></div>
+        <div class="span2 grid base">
+          <div class="f"><label for="pg-forma">Forma de pagamento da implementação</label><select id="pg-forma" data-path="pag.forma" data-kind="text"></select></div>
+          <div class="f"><label for="pg-parcelas">Parcelamento da implementação</label>
+            <select id="pg-parcelas" data-path="pag.parcelas" data-kind="text">
+              <option value="1x">1x (10% de desconto)</option><option value="3x">3x (5% de desconto)</option><option value="6x">6x (3% de desconto)</option><option value="12x">12x (sem desconto)</option>
+            </select></div>
+        </div>
+        <div class="f"><label for="cli-consultor">Consultor responsável</label><input type="text" id="cli-consultor" data-path="cliente.consultor" data-kind="text" required></div>
+        <div class="f"><label for="cli-cemail">E-mail do consultor</label><input type="email" id="cli-cemail" data-path="cliente.consultorEmail" data-kind="text" autocomplete="off"><small>Recebe a proposta em cópia no envio. Use o e-mail @ludogroup.com.br.</small><small class="warn" id="cemail-hint" hidden></small></div>
+        <div class="f span2"><label for="cli-contato">Contato do consultor (opcional)</label><input type="text" id="cli-contato" data-path="cliente.contato" data-kind="text" placeholder="Telefone ou e-mail que aparece na proposta"></div>
+        <div class="f"><label for="cli-data">Data da proposta</label><input type="date" id="cli-data" data-path="cliente.data" data-kind="text"></div>
+        <div class="f"><label for="cli-validade">Validade</label>
+          <select id="cli-validade" data-path="cliente.validadeDias" data-kind="int">
+            <option value="5">5 dias (padrão)</option><option value="7">7 dias</option><option value="10">10 dias</option><option value="15">15 dias</option>
+          </select></div>
+        <div class="f"><label for="cli-revisao">Revisão</label><input type="number" id="cli-revisao" min="0" max="99" step="1" data-path="cliente.revisao" data-kind="int"><small>R00 é a primeira versão enviada.</small></div>
+        <div class="f"><span class="lbl">Nome do arquivo</span><small id="arquivo" style="word-break: break-word; padding-top: 8px;"></small></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-diag">
+      <header><span class="step">2</span><h2 id="h-diag">Diagnóstico</h2></header>
+      <p class="hint">Os pontos principais da Análise &amp; Diagnóstico. Um por linha, até 10. Opcional.</p>
+      <div class="body"><div class="f"><label for="diag" style="position:absolute;left:-9999px;">Pontos do diagnóstico</label><textarea id="diag" data-path="diagnostico" data-kind="text" rows="5"></textarea></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-serv">
+      <header><span class="step">3</span><h2 id="h-serv">Soluções</h2></header>
+      <p class="hint">Marque o que entra na proposta. Ao marcar um produto, o rating aparece logo abaixo dele, seguido do valor ou da quantidade quando houver. Nos produtos sob consulta, você pode informar o valor combinado. Os preços ao lado já consideram o rating e os descontos. O rating é de uso interno e não aparece na proposta.</p>
+      <div class="bus" id="bus"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-pag">
+      <header><span class="step">4</span><h2 id="h-pag">Descontos e renovação</h2></header>
+      <div class="body">
+        <div class="grid">
+          <div class="f"><label for="pg-ind">Indicações qualificadas</label><input type="number" id="pg-ind" min="0" max="15" step="1" data-path="pag.indicacoes" data-kind="int"><small>1% de cashback por indicação, até 15.</small></div>
+          <div class="f"><span class="lbl">Renovação</span><label class="check" style="height:36px;"><input type="checkbox" id="pg-renov" data-path="pag.renovacao" data-kind="bool">Renovação de contrato (implementação isenta)</label></div>
+        </div>
+        <div class="chips"><span class="chip">Itens marcados <b id="c-itens"></b></span><span class="chip">Desconto por quantidade <b id="c-qtd"></b></span></div>
+        <p class="fine">O desconto por quantidade é automático: 0,5% para cada item marcado em Soluções.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-passos">
+      <header><span class="step">5</span><h2 id="h-passos">Próximos passos e anexo</h2></header>
+      <p class="hint">O que acontece depois do aceite. Um por linha, até 5.</p>
+      <div class="body">
+        <div class="f"><label for="passos" style="position:absolute;left:-9999px;">Próximos passos</label><textarea id="passos" data-path="passos" data-kind="lines" rows="3" style="min-height:84px;"></textarea></div>
+        <label class="check" style="margin-top:12px;"><input type="checkbox" id="anexo" data-path="anexo" data-kind="bool">Incluir o anexo com os serviços não selecionados</label>
+        <p class="fine" style="margin-top:4px;">O anexo fecha o PDF com as outras soluções do grupo, sem preços, para o cliente conhecer o que mais pode contratar.</p>
+      </div>
+    </section>
+  </form>
+  </div>
+
+  <section class="stage" aria-label="Prévia da proposta">
+    <div class="stagebar"><span>Prévia da proposta</span>
+      <span class="zoom" role="group" aria-label="Zoom da prévia"><button type="button" id="zm-menos" aria-label="Diminuir o zoom" title="Diminuir o zoom">&minus;</button><button type="button" id="zm-valor" aria-label="Zoom da prévia. Clique para voltar a 100%" title="Voltar a 100%">100%</button><button type="button" id="zm-mais" aria-label="Aumentar o zoom" title="Aumentar o zoom">+</button></span>
+      <span class="status" id="status" role="status">Preparando a prévia</span></div>
+    <div class="pages" id="pages">
+      <div class="empty" id="vazio"><b>Preparando a prévia da proposta</b>A primeira página aparece em instantes.</div>
+    </div>
+  </section>
+</main>
+<dialog class="dlg" id="dlg-envio" aria-labelledby="dlg-t">
+  <div class="dlg-h"><h2 id="dlg-t" tabindex="-1">Enviar proposta</h2></div>
+  <div class="dlg-b" id="dlg-b"></div>
+  <div class="dlg-f" id="dlg-f"></div>
+</dialog>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.21/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="fonts.js"></script>
+<script>
+/* ============================================================
+   NÚCLEO — catálogo, regras de preço e montagem da proposta.
+   Fonte: planilha "A&D_V181", etapa PROJETO (linhas 631 a 838).
+   Este bloco não toca no DOM: recebe o estado e devolve números
+   e a definição do documento PDF.
+   ============================================================ */
+(function (root) {
+  'use strict';
+
+  /* ---------- Regras gerais (travadas) ---------- */
+  var RULES = {
+    versao: 'V182',
+    adSetup: 797,
+    /* Rating (coluna R da planilha). Na plataforma cada produto tem o seu rating, escolhido logo abaixo do produto. Uso interno: não aparece na proposta. */
+    rating: { AAA: 1.0, AA: 1.1, A: 1.2, B: 1.3, C: 1.4, D: 1.5 },
+    ratingPadrao: 'A',
+    /* Desconto pela quantidade de produtos contratados: 0,5% por linha marcada (H636 = 1 - n x 0,5%). */
+    descontoPorItem: 0.005,
+    parcelas: { '1x': 0.10, '3x': 0.05, '6x': 0.03, '12x': 0 },
+    formas: ['Pix', 'Cartão de crédito', 'Boleto'],
+    cashbackPorIndicacao: 0.01,
+    maxIndicacoes: 15,
+    validadeDias: 5,
+    notas: [
+      { texto: 'A equipe é composta por no mínimo 4 profissionais (Executivo da Conta, Suporte Operacional, Customer Experience e SAC).' },
+      { texto: 'Quanto mais soluções contratadas, maior o desconto total.' },
+      { texto: 'O contrato tem carência de apenas 30 dias após o aviso prévio e não tem multa de rescisão.' },
+      { texto: 'O Invest back apresentado na proposta não é um pagamento fixo: é um cálculo estimado com base em médias de mercado e pode ser maior ou menor conforme as características da carteira, o volume de operações e os objetivos pessoais.', quando: 'investai.assessoria' }
+    ],
+    contato: { site: 'www.ludogroup.com.br', email: 'contato@ludogroup.com.br', tel: '(11) 98500-9633' },
+    passosPadrao: [
+      'Aceite desta proposta',
+      'Assinatura do contrato e pagamento da implementação',
+      'Reunião de início com a sua equipe Ludo'
+    ],
+    maxOutros: 4,
+    /* Envio da proposta pelo botão "Enviar": a página manda o PDF e os dados para um cenário do Make, que registra a linha no Notion,
+       envia o e-mail da conta oficial com cópia para o consultor e responde se deu certo. O Make só aceita o pedido com o código da equipe
+       e com consultor do domínio da empresa. Dentro do Claude a página não alcança o Make: lá o botão leva a proposta para a versão web. */
+    envio: {
+      /* ativo: false enquanto o envio central não está no ar (caixa oficial conectada ao Make e versão web publicada).
+         Com false, o botão "Enviar" só explica a situação e oferece o PDF; nenhum pedido sai da página. */
+      ativo: false,
+      remetente: 'comercial@ludogroup.com.br',
+      dominio: '@ludogroup.com.br',
+      webhook: 'https://hook.eu1.make.com/psn6p2d4cfmp5wgahtmr813oz5iupzep',
+      web: 'https://ludogroup.github.io/propostas/',
+      notionBanco: 'https://app.notion.com/p/42458512ccb1813eb942de92891323df',
+      notionNome: 'Propostas enviadas'
+    }
+  };
+
+  /* ---------- Catálogo de soluções ----------
+     Tipos de cálculo (calc.type). Onde indicado "x rating x qtd", o valor é multiplicado
+     pelo rating do serviço/grupo e pelo fator do desconto por quantidade.
+       curve    mensal = a·Q^b·Q·pct (÷12 se anual; x50% no modelo performance); setup = mensal·sFactor   (x rating x qtd)
+       care     mensal = (Q + curva People da renda)·0,005%; setup = mensal·3                            (x rating x qtd)
+       curveSetup  setup = a·Q^b·Q·pct, sem mensalidade (holding com integralização: curva Wealth x 200%)   (x rating x qtd)
+       pct      setup = Q·pct                                                    (x rating x qtd só se calc.mult)
+       unit     mensal = c·[multiplicador de faturamento]·quantidade; setup = mensal·sFactor             (x rating x qtd)
+       oneoff   setup = e·quantidade                                                                     (x rating x qtd)
+       free     sem custo      consult  sob consulta      info  informativo
+     rk = chave antiga do rating (por item ou por grupo). Hoje o rating é sempre por produto; rk só serve para ler rascunhos antigos.
+     Marcas de item (espelham particularidades da planilha):
+       foraDaContagem  não entra na contagem do desconto por quantidade (GCAP: célula I795 fixa em FALSO)
+       semParcela      recebe só o cashback, sem o desconto do parcelamento (Consultoria: S808, igual às linhas de A&D)
+       resumo          descrição curta usada no formulário e no anexo de serviços não selecionados
+       guia            descrição curta escrita para os produtos sem texto na planilha; vale no formulário, na proposta e no anexo
+       dica            instrução para quem preenche (só no formulário)
+       pctCampo        percentual digitado abaixo do produto (success fee)
+  */
+  var PEOPLE = { a: 3.67, b: -0.542 };
+  var WEALTH = { a: 0.469, b: -0.308 };
+  function people(pct) { return { type: 'curve', a: PEOPLE.a, b: PEOPLE.b, shared: 'renda', pct: pct, mFactor: 1, sFactor: 20 }; }
+  function wealth(pct) { return { type: 'curve', a: WEALTH.a, b: WEALTH.b, pct: pct, annual: true, mFactorFrom: 'wealthModelo', sFactor: 3 }; }
+  function unit(c, sFactor, fat) { return { type: 'unit', c: c, sFactor: sFactor, fat: fat }; }
+  function oneoff(e) { return { type: 'oneoff', e: e }; }
+
+  var CATALOG = [
+    {
+      id: 'people', roman: 'I', name: 'Ludo People', sub: 'Gestão financeira pessoal e familiar',
+      ad: 'Análise e Diagnóstico das Finanças Pessoais.',
+      bases: [{ key: 'renda', label: 'Renda mensal familiar', def: 10000 }],
+      groups: [
+        { items: [
+          { id: 'people.concierge', rk: 'people.concierge', label: 'Concierge financeiro (personal finance)', resumo: 'Acompanhamento 24/7 por WhatsApp, apoio às decisões financeiras do dia a dia e atendimento consultivo.', calc: people(0.10), bullets: [
+            'Grupo de WhatsApp de acompanhamento 24/7.',
+            'Apoio e suporte às decisões financeiras do dia a dia.',
+            'Estudo de otimizações (Play Book).',
+            'Atendimento consultivo e análise de demandas personalizadas.' ] },
+          { id: 'people.organizacao', rk: 'people.organizacao', label: 'Organização financeira (presente)', resumo: 'Orçamento doméstico mensal e anual, conciliação bancária via Open Finance, estudos de redução de gastos e cronograma de contas a pagar.', calc: people(0.25), bullets: [
+            'Planejamento orçamentário: orçamento doméstico mensal e anual com teto de gasto (planejado).',
+            'Conciliação bancária: software de gestão financeira integrado via Open Finance (realizado).',
+            'Inteligência financeira: auditoria e estudos de redução de gastos e de oportunidades de ganhos adicionais (plano de ação).',
+            'Organização: cronograma de contas a pagar com lembretes automáticos.' ] },
+          { id: 'people.planejamento', rk: 'people.planejamento', label: 'Planejamento financeiro (futuro)', resumo: 'Mapeamento dos objetivos, mural dos sonhos e estratégia financeira com revisões semestrais.', calc: people(0.25), bullets: [
+            'Mapeamento dos objetivos.',
+            'Mural dos sonhos vinculado ao open investment, conciliando automaticamente patrimônio e carteira de investimentos.',
+            'Cálculos, recomendações e manutenção da estratégia financeira para alcançar os objetivos.',
+            'Planejamento das metas financeiras com revisões semestrais.' ] },
+          { id: 'people.previdencia', rk: 'people.previdencia', label: 'Planejamento previdenciário (aposentadoria)', resumo: 'Estratégia previdenciária, orientação na alocação de capital e análise da previdência social e complementar.', calc: people(0.20), bullets: [
+            'Cálculos, recomendações e manutenção da estratégia previdenciária.',
+            'Definição do tipo e seleção da melhor estratégia previdenciária.',
+            'Orientação e suporte na alocação de capital.',
+            'Análise da previdência social e/ou complementar.' ] }
+        ] },
+        { title: 'Planejamento tributário PF', rk: 'people.irpf', items: [
+          { id: 'people.irpf', label: 'Análise do IRPF e planejamento tributário da PF', qty: { def: 1 }, calc: oneoff(970), mensalText: '20% da restituição',
+            note: 'Com plano de ação e simulação. Estratégias como PGBL, saúde, dependentes, educação, livro caixa, entre outras.' }
+        ] }
+      ]
+    },
+    {
+      id: 'wealth', roman: 'II', name: 'Ludo Wealth Management', sub: 'Consultoria de investimentos & Multi-Family Office',
+      ad: 'Análise e Diagnóstico do Portfólio de Investimentos.',
+      opts: [{ key: 'wealthModelo', label: 'Modelo de remuneração', def: 'fixo', options: [['fixo', 'Fee fixo'], ['performance', 'Performance']] }],
+      groups: [
+        { title: 'Consultoria de investimentos (personal investment)', titleFrom: 'wealthModelo', rk: 'wealth', items: [
+          { id: 'wealth.onshore', label: 'Gestão dos investimentos nacionais (onshore)', guia: 'Consultoria e acompanhamento da carteira de investimentos no Brasil.', base: { def: 1000000, label: 'Patrimônio' }, calc: wealth(0.80), feeAa: true },
+          { id: 'wealth.offshore', label: 'Gestão dos investimentos internacionais (offshore)', guia: 'Consultoria e acompanhamento da carteira de investimentos no exterior.', base: { def: 100000, label: 'Patrimônio' }, calc: wealth(0.80), feeAa: true },
+          { id: 'wealth.alternativos', label: 'Gestão de investimentos alternativos', note: 'Criptoativos, ativos judiciais, mercados não regulados, entre outros.', base: { def: 10000, label: 'Patrimônio' }, calc: wealth(0.80), feeAa: true },
+          { id: 'wealth.imobilizados', label: 'Gestão de investimentos imobilizados', note: 'ROA: compra e venda, locação, valorização e estruturas fiscais.', base: { def: 1000000, label: 'Patrimônio' }, calc: wealth(0.10), feeAa: true }
+        ] }
+      ]
+    },
+    {
+      id: 'investai', roman: 'III', name: 'Ludo Invest AI', sub: 'Assessoria de investimento by Safra',
+      ad: 'Análise e Diagnóstico do Portfólio de Investimentos.',
+      groups: [
+        { items: [
+          { id: 'investai.assessoria', label: 'Assessoria de investimentos by Safra', resumo: 'Invest back das taxas, gestão via plataforma do Safra e serviço de alocação e trader (asset allocation).', calc: { type: 'free' }, bullets: [
+            'Invest back: devolução das taxas geradas pelas transações que estão sob responsabilidade da Ludo.',
+            'Gestão via plataforma do Safra.',
+            'Serviço de alocação e trader (asset allocation).',
+            'Acesso a serviços personalizados do Safra.' ] }
+        ] }
+      ]
+    },
+    {
+      id: 'care', roman: 'IV', name: 'Ludo Care', sub: 'Corretora de seguros',
+      ad: 'Análise e Diagnóstico das Proteções e Riscos.',
+      bases: [{ key: 'renda', label: 'Renda mensal familiar', def: 10000 }],
+      groups: [
+        { items: [
+          { id: 'care.concierge', rk: 'care.concierge', label: 'Concierge de seguros (personal care)', resumo: 'Gestão de apólices e sinistros, revisão das proteções pessoais e patrimoniais e planejamento de proteções.', base: { def: 1000000, label: 'Capital protegido' }, calc: { type: 'care', pct: 0.00005 }, bullets: [
+            'Gestão de apólices.',
+            'Abertura, tramitação e gestão de sinistros e ocorrências.',
+            'Revisão, cálculo e gestão das proteções pessoais e patrimoniais (plano de saúde, seguro de vida, plano odontológico, seguro auto, seguro residencial, ramos elementares, etc.).',
+            'Planejamento de proteções patrimonial e pessoal.' ] }
+        ] }
+      ]
+    },
+    {
+      id: 'credex', roman: 'V', name: 'Ludo CredEx', sub: 'Correspondente bancário & câmbio',
+      ad: 'Análise e Diagnóstico de linhas de crédito.',
+      groups: [
+        { items: [
+          { id: 'credex.aquisicao', rk: 'credex.aquisicao', label: 'Aquisição e/ou análise de linhas de crédito', resumo: 'Análise de viabilidade, estudo do parcelamento, estudo de mercado e orçamentos de linhas de crédito.', base: { def: 1000000, label: 'Valor do crédito' }, calc: { type: 'pct', pct: 0.001, mult: true }, bullets: [
+            'Análise de viabilidade de aquisição (poder x capacidade) e/ou portabilidades para redução de taxas ou do valor das parcelas.',
+            'Estudo do parcelamento (parcela projetada x orçamento ajustado).',
+            'Estudo de mercado (estratégia de aquisição: à vista, financiamento, consórcio, etc.).',
+            'Orçamentos para aquisição (linhas de crédito / Agente Personal Banker).' ] }
+        ] },
+        { title: 'Linhas de crédito & câmbio', items: [
+          { id: 'credex.financiamento', label: 'Financiamento', guia: 'Intermediação de linhas de financiamento para a aquisição de bens.', calc: { type: 'free' } },
+          { id: 'credex.consorcio', label: 'Consórcio', guia: 'Intermediação de cotas de consórcio para a aquisição planejada de bens.', calc: { type: 'free' } },
+          { id: 'credex.equity', label: 'Home equity, auto equity e outros', guia: 'Crédito com garantia de imóvel, de veículo ou de outros bens.', calc: { type: 'free' } },
+          { id: 'credex.cambio', label: 'Remessas de câmbio', guia: 'Envio e recebimento de valores do exterior e operações de câmbio.', calc: { type: 'free' } }
+        ] }
+      ]
+    },
+    {
+      id: 'pay', roman: 'VI', name: 'Ludo Pay', sub: 'Conta de pagamento & maquininha de cartão',
+      ad: 'Análise e Diagnóstico dos meios de pagamento.',
+      groups: [
+        { title: 'Serviços de meios de pagamento e conta digital', items: [
+          { id: 'pay.maquininha', label: 'Ludo Pay: maquininha de cartão com split automático e repasse de tarifa', guia: 'Recebimentos por cartão com divisão automática dos valores entre os recebedores (split) e repasse de tarifa.', calc: { type: 'free' } },
+          { id: 'pay.conta', label: 'Ludo Bank: conta de pagamento digital', guia: 'Conta digital para pagar, receber e movimentar valores.', calc: { type: 'free' } }
+        ] }
+      ]
+    },
+    {
+      id: 'at', roman: 'VII', name: 'Ludo A&T', sub: 'Contabilidade & planejamento tributário',
+      ad: 'Análise e Diagnóstico Tributário PF/PJ.',
+      bases: [{ key: 'fatPF', label: 'Faturamento mensal PF', def: 50000 }, { key: 'fatPJ', label: 'Faturamento mensal PJ', def: 150000 }],
+      opts: [{ key: 'regime', label: 'Regime tributário (PJ)', def: '1', options: [['1', 'Simples Nacional'], ['1.5', 'Lucro Presumido'], ['3', 'Lucro Real']] }],
+      groups: [
+        { title: 'Contabilidade PF', rk: 'at.pf', fatNote: 'fatPF', items: [
+          { id: 'at.irpf', label: 'Declaração de Imposto de Renda PF', guia: 'Elaboração e entrega da declaração anual do Imposto de Renda da pessoa física.', qty: { def: 1 }, calc: unit(797 / 12, 1.5, 'fatPF') },
+          { id: 'at.myprofit', label: 'Software MyProfit', note: 'Declaração de IR e apuração de ganho de capital para investidores.', qty: { def: 1 }, calc: unit(39, 1.5, 'fatPF') },
+          { id: 'at.carneleao', label: 'Escrituração (Carnê-Leão)', note: 'Livro caixa com lançamentos de despesas e gestão dos gastos dedutíveis (até 10 lançamentos por mês).', qty: { def: 1 }, calc: unit(470, 1.5, 'fatPF') },
+          { id: 'at.rf', label: 'Adm: emissão de Recibo Fiscal (RF) em até 24 horas', guia: 'Emissão dos recibos fiscais em até 24 horas após o pedido.', dica: 'Informe a quantidade mensal de recibos.', qty: { def: 10 }, calc: unit(5.9, 1.5, 'fatPF') },
+          { id: 'at.dppf', label: 'Departamento Pessoal (DP)', note: 'Folha salarial, benefícios e doméstica.', qty: { def: 3 }, calc: unit(50, 1.5, 'fatPF') },
+          { id: 'at.certpf', label: 'Certificado digital PF', guia: 'Certificado digital da pessoa física (e-CPF), para assinar e transmitir documentos e declarações.', qty: { def: 1 }, calc: unit(300 / 12, 1.5, 'fatPF') }
+        ] },
+        { title: 'Contabilidade PJ', rk: 'at.pj', fatNote: 'fatPJ', items: [
+          { id: 'at.fiscal', label: 'Fiscal', note: 'Fechamento e envio de impostos mensais, entregas obrigatórias e acessórias.', qtyFrom: 'regime', calc: unit(270, 1.5, 'fatPJ') },
+          { id: 'at.contabil', label: 'Contábil financeiro', note: 'DRE contábil e balancetes.', qtyFrom: 'regime', calc: unit(270, 1.5, 'fatPJ') },   /* V182: C727 passou de 370 para 270 */
+          { id: 'at.integracao', label: 'Integração financeira', note: 'Software open finance com integração automática. Fechamento contábil com relatórios gerenciais.', qtyFrom: 'regime', calc: unit(170, 1.5, 'fatPJ') },
+          { id: 'at.nf', label: 'Adm: emissão de Nota Fiscal (NF) em até 24 horas', guia: 'Emissão das notas fiscais em até 24 horas após o pedido.', dica: 'Informe a quantidade mensal de notas.', qty: { def: 30 }, calc: unit(5.9, 1.5, 'fatPJ') },
+          { id: 'at.dppj', label: 'Departamento Pessoal (DP)', note: 'Folha salarial, benefícios e pró-labore.', qty: { def: 3 }, calc: unit(50, 1.5, 'fatPJ') },
+          { id: 'at.societario', label: 'Societário', note: 'Abertura e/ou fechamento de empresas e alteração contratual. As taxas não estão inclusas.', qty: { def: 1 }, calc: unit(2000 / 12, 1.5, 'fatPJ') },
+          { id: 'at.paralegal', label: 'Paralegal', note: 'Alvarás, CNES, conselho de classe e licenças. As taxas não estão inclusas.', qty: { def: 1 }, calc: unit(2000 / 12, 1.5, 'fatPJ') },
+          { id: 'at.parcelamento', label: 'Parcelamento', note: 'Emissão das guias de pagamento e monitoramento do status. A Ludo não se responsabiliza em caso de perda do benefício por atraso no pagamento.', qty: { def: 1 }, calc: unit(397, 1.5, 'fatPJ') },
+          { id: 'at.certpj', label: 'Certificado digital PJ', guia: 'Certificado digital da empresa (e-CNPJ), para assinar e transmitir documentos e declarações.', qty: { def: 1 }, calc: unit(300 / 12, 1.5, 'fatPJ') }
+        ] },
+        { title: 'Estruturas especiais', rk: 'at.estruturas', items: [
+          { id: 'at.holdingsem', label: 'Holding patrimonial (para dividendos)', note: 'Sem integralização de bens e sem emissão de NFs.', qty: { def: 1 }, calc: unit(570, 9) },
+          /* V181 (linha 737): fórmula por patrimônio. Implementação = curva Wealth do patrimônio x 200%; sem mensalidade. */
+          { id: 'at.holdingcom', label: 'Holding patrimonial com integralização de bens', note: 'Sem emissão de NFs.', base: { def: 2000000, label: 'Patrimônio a integralizar', curto: 'Patrimônio' }, calc: { type: 'curveSetup', a: WEALTH.a, b: WEALTH.b, pct: 2 } },
+          { id: 'at.spe', label: 'SPE ou SCP', note: 'Estruturas específicas.', qty: { def: 1 }, calc: unit(570, 1.5) },
+          { id: 'at.offshore', label: 'Offshore', note: 'Consulta internacional para gestão patrimonial (consultar tabela por país).', calc: { type: 'consult' } },
+          { id: 'at.trust', label: 'Trust', note: 'Estrutura internacional para investimento de capital financeiro.', qty: { def: 1 }, calc: unit(275, 20) }
+        ] },
+        { title: 'Planejamento tributário PJ', rk: 'at.pt', items: [
+          { id: 'at.pt.posadm', label: 'Pós-pago: planejamento e execução da revisão tributária pelas vias administrativas', guia: 'Revisão da carga tributária da empresa pela via administrativa. Além da implementação, honorário de êxito de 30% da economia gerada por 24 meses.', qty: { def: 1 }, calc: oneoff(3700), mensalText: '+ 30% da economia gerada por 24 meses' },
+          { id: 'at.pt.posjud', label: 'Pós-pago: planejamento e execução da revisão tributária pelas vias judiciais', guia: 'Revisão da carga tributária da empresa pela via judicial. Além da implementação, honorário de êxito de 30% da economia gerada por 24 meses.', qty: { def: 1 }, calc: oneoff(19700), mensalText: '+ 30% da economia gerada por 24 meses' },
+          { id: 'at.pt.preadm', label: 'Pré-pago: planejamento e execução da revisão tributária pelas vias administrativas', guia: 'Revisão da carga tributária da empresa pela via administrativa, com honorário fechado: 20% da economia projetada para 18 meses.', base: { def: 100000, label: 'Economia projetada (18 meses)' }, calc: { type: 'pct', pct: 0.20 }, setupNote: '20% da economia projetada de 18 meses' },
+          { id: 'at.pt.prejud', label: 'Pré-pago: planejamento e execução da revisão tributária pelas vias judiciais', guia: 'Revisão da carga tributária da empresa pela via judicial, com honorário fechado: 40% da economia projetada para 18 meses.', base: { def: 100000, label: 'Economia projetada (18 meses)' }, calc: { type: 'pct', pct: 0.40 }, setupNote: '40% da economia projetada de 18 meses' }
+        ] },
+        { title: 'Recuperação de crédito tributário PJ', rk: 'at.rc', items: [
+          { id: 'at.rc.posadm', label: 'Pós-pago: recuperação de crédito tributário pelas vias administrativas', guia: 'Recuperação de tributos pagos a maior pela via administrativa. Além da implementação, honorário de êxito de 30% da economia gerada.', qty: { def: 1 }, calc: oneoff(3700), mensalText: '+ 30% da economia gerada' },
+          { id: 'at.rc.posjud', label: 'Pós-pago: recuperação de crédito tributário pelas vias judiciais', guia: 'Recuperação de tributos pagos a maior pela via judicial. Além da implementação, honorário de êxito de 30% da economia gerada.', qty: { def: 1 }, calc: oneoff(19700), mensalText: '+ 30% da economia gerada' },
+          { id: 'at.rc.preadm', label: 'Pré-pago: recuperação de crédito tributário pelas vias administrativas', guia: 'Recuperação de tributos pagos a maior pela via administrativa, com honorário fechado: 20% da economia projetada.', base: { def: 100000, label: 'Economia projetada' }, calc: { type: 'pct', pct: 0.20 }, setupNote: '20% da economia projetada' },
+          { id: 'at.rc.prejud', label: 'Pré-pago: recuperação de crédito tributário pelas vias judiciais', guia: 'Recuperação de tributos pagos a maior pela via judicial, com honorário fechado: 40% da economia projetada.', base: { def: 100000, label: 'Economia projetada' }, calc: { type: 'pct', pct: 0.40 }, setupNote: '40% da economia projetada' }
+        ] }
+      ]
+    },
+    {
+      id: 'company', roman: 'VIII', name: 'Ludo Company', sub: 'Gestão financeira empresarial & BPO financeiro',
+      ad: 'Análise e Diagnóstico das Finanças Empresariais.',
+      bases: [{ key: 'faturamento', label: 'Faturamento mensal', def: 100000 }],
+      groups: [
+        { items: [
+          { id: 'company.backoffice', rk: 'company.backoffice', label: 'Backoffice Financeiro · Assistente Financeiro', resumo: 'Conciliação bancária, sistema de cobranças e implementação e gestão do software financeiro.', calc: unit(790, 1.5, 'faturamento'), bullets: [
+            'Conciliação bancária.',
+            'Gestão de sistema de cobranças, intermediação e controle de pagamentos.',
+            'Gestão dos softwares de gestão financeira.',
+            'Implementação de software de gestão financeira.' ] },
+          { id: 'company.bpo', rk: 'company.bpo', label: 'BPO Financeiro · Tesoureiro', resumo: 'Contas a pagar e a receber, cobranças e emissão de notas fiscais.', calc: unit(890, 1.5, 'faturamento'), bullets: [
+            'Contas a pagar.', 'Contas a receber.', 'Cobranças e intermediação de pagamentos.', 'Emissão de notas fiscais.' ] },
+          { id: 'company.controladoria', rk: 'company.controladoria', label: 'Controladoria · Controller', resumo: 'DRE, DFC e balanço patrimonial gerenciais, relatórios financeiros e dashboard de indicadores (KPIs).', calc: unit(970, 1.5, 'faturamento'), bullets: [
+            'DRE gerencial: Demonstrativo de Resultados do Exercício.',
+            'DFC gerencial: Demonstrativo do Fluxo de Caixa.',
+            'DBP gerencial: Demonstrativo do Balanço Patrimonial.',
+            'Relatórios financeiros gerenciais e dashboard de indicadores (KPIs): margem de contribuição, margem líquida, faturamento, entre outros.' ] },
+          { id: 'company.fpa', rk: 'company.fpa', label: 'Inteligência Financeira (FP&A / CFOaaS) · CFO', resumo: 'Orçamento anual e metas, projeções (forecasts), análise do projetado x realizado e auditoria de contratos.', calc: unit(1070, 1.5, 'faturamento'), bullets: [
+            'Planejamento: orçamento anual e metas financeiras.',
+            'Previsão: projeções (forecasts) para entender os resultados futuros e o fluxo de caixa.',
+            'Análise: projetado x realizado, modelagem de cenários, curva ABC e análise de precificação.',
+            'Auditoria: avaliação geral, revisões e negociação de contratos visando redução de custos.' ] }
+        ] }
+      ]
+    },
+    {
+      id: 'law', roman: 'IX', name: 'Ludo Law Solution', sub: 'Direito tributário, patrimonial e financeiro',
+      ad: 'Análise e Diagnóstico de Pendências, Restrições ou Patrimonial.',
+      groups: [
+        { items: [
+          { id: 'law.sucessorio', rk: 'law.sucessorio', label: 'Planejamento patrimonial e sucessório', resumo: 'Estudo de viabilidade, payback do investimento, relatório dos ativos e riscos e estratégia de sucessão e proteção patrimonial.', calc: oneoff(3700), bullets: [
+            'Estudo de viabilidade de planejamento sucessório.',
+            'Análise de payback do investimento.',
+            'Relatório situacional dos ativos (bens) e riscos.',
+            'Definição da estratégia para sucessão e proteção patrimonial (doação, testamento, holding, offshore, entre outros).' ] }
+        ] },
+        { title: 'Assessoria jurídica', rk: 'law.assessoria', items: [
+          { id: 'law.mapeamento', label: 'Mapeamento e análise de riscos e passivos jurídicos do CPF ou CNPJ (diretos e indiretos)', guia: 'Levantamento de processos, pendências e restrições ligados ao CPF ou CNPJ, com análise dos riscos.', qty: { def: 10 }, calc: oneoff(270) },
+          { id: 'law.consulta', label: 'Reunião de consulta jurídica', guia: 'Reunião com advogado para orientação jurídica sobre um tema específico.', qty: { def: 10 }, calc: oneoff(470) },
+          { id: 'law.contratos', label: 'Análise de contratos e minutas', guia: 'Revisão jurídica de contratos e minutas, com apontamento de riscos e ajustes.', qty: { def: 5 }, calc: oneoff(570) },
+          { id: 'law.elaboracao', label: 'Elaboração de contratos e minutas', guia: 'Redação de contratos e minutas sob medida.', qty: { def: 1 }, calc: oneoff(970) }
+        ] }
+      ]
+    },
+    {
+      id: 'realestate', roman: 'X', name: 'Ludo Real Estate', sub: 'Serviços imobiliários',
+      ad: 'Análise de compra e venda e viabilidade financeira imobiliária.',
+      groups: [
+        { title: 'Concierge imobiliário', rk: 're', items: [
+          { id: 're.compra', label: 'Compra', note: 'Implementação de 0,5% do valor do ativo procurado, mais 0,5% após a compra.', base: { def: 2000000, label: 'Valor do imóvel' }, calc: { type: 'pct', pct: 0.005, mult: true }, mensalText: '+ 0,5% após a compra' },
+          { id: 're.venda', label: 'Venda', note: 'Implementação de 0,5% do valor anunciado (visita, fotos, negociações com plataformas e corretores, gestão de propostas, anúncio e visitas), mais 5,5% do valor da venda.', base: { def: 2000000, label: 'Valor anunciado' }, calc: { type: 'pct', pct: 0.005, mult: true }, mensalText: '+ 5,5% após a venda' },
+          { id: 're.valuation', label: 'Valuation', note: 'Avaliação técnica do valor de mercado do imóvel para embasar compra, venda ou locação.', calc: { type: 'consult' } },
+          { id: 're.duediligence', label: 'Due diligence', note: 'Análise jurídica, fiscal e documental do imóvel e das partes antes de fechar negócio.', calc: { type: 'consult' } },
+          { id: 're.gcap', label: 'Fiscal', note: 'Apuração de GCAP (ganho de capital) e planejamento de alocação do capital.', calc: oneoff(970), foraDaContagem: true },
+          { id: 're.despachante', label: 'Despachante', note: 'Gestão de certidões, escrituras, registros e toda a burocracia em cartórios e órgãos públicos.', calc: { type: 'consult' } },
+          { id: 're.mudanca', label: 'Logística de mudança', note: 'Planejamento e coordenação completa da mudança, da embalagem à instalação no novo endereço.', calc: { type: 'consult' } },
+          { id: 're.locacao', label: 'Serviço de locação', note: 'Busca de inquilino, contrato, cobrança e administração do imóvel. 5% do aluguel para administração e o valor do 1º aluguel para a locação.', calc: { type: 'consult' } }
+        ] }
+      ]
+    },
+    {
+      id: 'trade', roman: 'XI', name: 'Ludo Trade', sub: 'Plataforma de investimentos',
+      ad: 'Análise e Diagnóstico para avaliação e emissão de dívida ou equity.',
+      groups: [
+        { title: 'Trade', rk: 'trade', items: [
+          { id: 'trade.estruturacao', label: 'Estruturação', note: 'Planejamento e estruturação de captações por dívida ou equity, definindo instrumentos, condições e riscos financeiros.', qty: { def: 40, unit: 'horas' }, calc: oneoff(490) },
+          { id: 'trade.emissao', label: 'Emissão e distribuição de títulos e valores mobiliários', note: 'Coordenação da emissão de instrumentos financeiros e da sua distribuição a investidores, observando as exigências regulatórias aplicáveis.', qty: { def: 1 }, calc: oneoff(9900) },
+          { id: 'trade.ri', label: 'Relação com investidores (RI) e manutenção do título', note: 'Gestão do relacionamento com investidores, monitoramento de obrigações, pagamentos e manutenção dos títulos emitidos.', qty: { def: 1 }, calc: unit(799, 0) },
+          { id: 'trade.successfee', label: 'Success fee', note: 'Percentual retido do valor captado. Melhores esforços (taxa × 1,0) ou garantia firme (taxa × 3,0).', calc: { type: 'info', from: 'tradeFee' }, pctCampo: { key: 'tradeFee', label: 'Percentual do valor captado (%)' } }
+        ] }
+      ]
+    },
+    {
+      id: 'multi', roman: 'XII', name: 'Ludo Group', sub: 'Multidisciplinar',
+      /* Esta frente não tem linha de A&D. No lugar entra a Consultoria por hora (linhas 808 e 809): R$ 370 por hora.
+         V182: ganhou o bloco "(outros serviços)" (linhas 815 a 819), com nome e valores digitados por quem monta a proposta. */
+      outros: true,
+      groups: [
+        { items: [
+          { id: 'multi.consultoria', rk: 'multi.consultoria', label: 'Consultoria', note: 'Horas técnicas adicionais para estudos, pesquisas, planejamentos, entre outros.', qty: { def: 10, unit: 'horas' }, calc: oneoff(370), semParcela: true }
+        ] },
+        { title: 'Planejamento de reestruturação de dívidas', rk: 'multi', items: [
+          { id: 'multi.finance', label: 'Personal Finance (especialista em dívidas)', note: 'Análise e mapeamento das dívidas, simulação e projeção de parcelas, modelagem de alternativas.', qty: { def: 10 }, calc: oneoff(270) },
+          { id: 'multi.lawyer', label: 'Personal Lawyer (advogado)', note: 'Negociação, intermediação e tramitação entre as partes.', qty: { def: 10 }, calc: oneoff(500) },
+          { id: 'multi.banker', label: 'Personal Banker (correspondente bancário)', note: 'Análise e orçamento de linhas de crédito.', qty: { def: 10 }, calc: oneoff(100) },
+          { id: 'multi.monitor', label: 'Monitoramento e acompanhamento de processos, CPF, CNPJ e score bancário', guia: 'Acompanhamento de processos, da situação do CPF e do CNPJ e do score bancário.', qty: { def: 1 }, calc: oneoff(47) }
+        ] }
+      ]
+    }
+  ];
+
+  /* Onde cada produto está (grupo e empresa): usado para o rating por produto e pelo formulário. */
+  var ONDE = {};
+  CATALOG.forEach(function (bu) { bu.groups.forEach(function (g) { g.items.forEach(function (it) { ONDE[it.id] = { it: it, g: g, bu: bu }; }); }); });
+
+  var WEALTH_TITULO = {
+    fixo: 'Fee fixo: % de administração aplicado sobre os ativos sob gestão',
+    performance: 'Performance: % de administração reduzido em 50% + 20% do valor que superar o CDI por trimestre'
+  };
+
+  /* ---------- Utilidades ---------- */
+  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function num(x, d) { var n = Number(x); return isFinite(n) ? n : d; }
+  var fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  function brl(x) { return fmtBRL.format(x || 0).replace(/ /g, ' '); }
+  function brl0(x) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(x || 0).replace(/ /g, ' '); }
+  function pct(x, d) { return new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d }).format(x); }
+  function pctAuto(x) { return new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(x); }
+  function int(x) { return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(x); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function parseISO(s) { var p = String(s || '').split('-'); var d = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); return isNaN(d) ? new Date() : d; }
+  function dataBR(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function aammdd(d) { return String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()); }
+
+  function eachItem(fn) {
+    CATALOG.forEach(function (bu) { bu.groups.forEach(function (g) { g.items.forEach(function (it) { fn(it, g, bu); }); }); });
+  }
+
+  /* CPF / CNPJ (inclui o CNPJ alfanumérico): formatação e dígitos verificadores. */
+  function docLimpo(s) { return String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  function docTipo(s) { var d = docLimpo(s); if (/^\d{11}$/.test(d)) return 'CPF'; if (/^[0-9A-Z]{12}\d{2}$/.test(d)) return 'CNPJ'; return ''; }
+  function docFormatado(s) {
+    var d = docLimpo(s), t = docTipo(s);
+    if (t === 'CPF') return d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+    if (t === 'CNPJ') return d.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5');
+    return String(s || '').trim();
+  }
+  function docValido(s) {
+    var d = docLimpo(s), t = docTipo(s), i, soma, r;
+    if (t === 'CPF') {
+      if (/^(\d)\1{10}$/.test(d)) return false;
+      for (soma = 0, i = 0; i < 9; i++) soma += (+d[i]) * (10 - i);
+      r = (soma * 10) % 11 % 10; if (r !== +d[9]) return false;
+      for (soma = 0, i = 0; i < 10; i++) soma += (+d[i]) * (11 - i);
+      r = (soma * 10) % 11 % 10; return r === +d[10];
+    }
+    if (t === 'CNPJ') {
+      if (/^(\d)\1{13}$/.test(d)) return false;
+      var val = function (ch) { return ch.charCodeAt(0) - 48; };
+      var dv = function (base) {
+        var pesos = base.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+        for (var s2 = 0, k = 0; k < base.length; k++) s2 += val(base[k]) * pesos[k];
+        var m = s2 % 11; return m < 2 ? 0 : 11 - m;
+      };
+      var d1 = dv(d.slice(0, 12)), d2 = dv(d.slice(0, 12) + d1);
+      return d.slice(12) === String(d1) + String(d2);
+    }
+    return false;
+  }
+  function telFormatado(s) {
+    var d = String(s || '').replace(/\D/g, '');
+    if (d.length === 11) return d.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+    if (d.length === 10) return d.replace(/^(\d{2})(\d{4})(\d{4})$/, '($1) $2-$3');
+    return String(s || '').trim();
+  }
+
+  function defaultState() {
+    var now = new Date();
+    return {
+      cliente: { nome: '', empresa: '', email: '', telefone: '', doc: '', consultor: '', consultorEmail: '', contato: '', data: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()), validadeDias: RULES.validadeDias, revisao: 0, numero: aammdd(now) + '-' + pad(now.getHours()) + pad(now.getMinutes()) },
+      diagnostico: '',
+      bases: { renda: 10000, faturamento: 100000, fatPF: 50000, fatPJ: 150000 },
+      opt: { wealthModelo: 'fixo', regime: '1', tradeFee: '' },
+      rating: {},
+      ad: {}, sel: {}, qty: {}, base: {},
+      manualSetup: {}, manualMensal: {},   /* valores digitados nos itens "Sob consulta" */
+      outros: [],                          /* outros serviços da frente XII: { nome, desc, setup, mensal } */
+      pag: { forma: 'Pix', parcelas: '12x', indicacoes: 0, renovacao: false },
+      passos: RULES.passosPadrao.slice(),
+      anexo: true
+    };
+  }
+
+  /* ---------- Motor de preços ---------- */
+  /* Multiplicador por faturamento (tabela FAT x MULTI da planilha): +10% a cada vez que o faturamento dobra. */
+  function multiFat(fat) {
+    fat = Math.max(0, num(fat, 0));
+    var x = Math.max(1, 1.05 * Math.pow(fat / 10000, Math.log(1.1) / Math.log(2)));
+    /* Mesmo arredondamento da função ROUND da planilha: limpa o resíduo binário antes de arredondar (1,155 vira 1,16). */
+    return Math.round(Number((x * 100).toPrecision(12))) / 100;
+  }
+  /* Rating por produto. Rascunhos antigos guardavam um rating por grupo: ele continua valendo enquanto o produto não tiver o seu. */
+  function ratingLetra(it, g, st) {
+    var rt = st.rating || {}, v = rt[it.id];
+    if (v == null && it.rk) v = rt[it.rk];
+    if (v == null && g && g.rk) v = rt[g.rk];
+    return RULES.rating[v] ? v : RULES.ratingPadrao;
+  }
+  function ratingDe(it, g, st) { return RULES.rating[ratingLetra(it, g, st)]; }
+  function ratingAtual(id, st) { var o = ONDE[id]; return o ? ratingLetra(o.it, o.g, st) : RULES.ratingPadrao; }
+  /* O rating só aparece no formulário para os produtos em que ele muda o preço. */
+  function temRating(it) {
+    var t = it.calc.type;
+    return t === 'curve' || t === 'care' || t === 'unit' || t === 'oneoff' || t === 'curveSetup' || (t === 'pct' && !!it.calc.mult);
+  }
+  function qtyOf(it, st) {
+    if (it.qtyFrom) return num(st.opt[it.qtyFrom], 1);
+    if (it.qty) { var q = st.qty[it.id]; return Math.max(0, num(q == null || q === '' ? it.qty.def : q, it.qty.def)); }
+    return 1;
+  }
+  function baseOf(it, st) {
+    if (it.calc.shared) return Math.max(0, num(st.bases[it.calc.shared], 0));
+    if (it.calc.fat) return Math.max(0, num(st.bases[it.calc.fat], 0));
+    if (it.base) { var b = st.base[it.id]; return Math.max(0, num(b == null || b === '' ? it.base.def : b, it.base.def)); }
+    return 0;
+  }
+
+  /* Valores de tabela do item, antes do rating e dos descontos. scaled = recebe rating e desconto por quantidade. */
+  function calcItem(it, st) {
+    var c = it.calc, q = qtyOf(it, st), Q = baseOf(it, st), m = 0, s = 0, out = { scaled: true };
+    switch (c.type) {
+      case 'curve':
+        if (Q > 0) {
+          var mf = c.mFactorFrom ? (st.opt[c.mFactorFrom] === 'performance' ? 0.5 : 1) : c.mFactor;
+          m = c.a * Math.pow(Q, c.b) * Q * c.pct * mf / (c.annual ? 12 : 1);
+          s = m * c.sFactor;
+        }
+        break;
+      case 'care':
+        /* V181 (D689): (capital protegido + curva People da renda) x 0,005%. Implementação = 3 x a mensalidade. */
+        var R = Math.max(0, num(st.bases.renda, 0));
+        m = (Q + (R > 0 ? PEOPLE.a * Math.pow(R, PEOPLE.b) * R : 0)) * c.pct;
+        s = m * 3;
+        break;
+      case 'curveSetup':
+        /* V181 (D737): implementação = curva Wealth do patrimônio x 200%. Não há mensalidade. */
+        if (Q > 0) s = c.a * Math.pow(Q, c.b) * Q * c.pct;
+        break;
+      case 'pct': s = Q * c.pct; out.scaled = !!c.mult; break;
+      case 'unit': m = c.c * (c.fat ? multiFat(st.bases[c.fat]) : 1) * q; s = m * (c.sFactor || 0); break;
+      case 'oneoff': s = c.e * q; break;
+      case 'free': out.rotulo = c.rotulo || 'Sem custo'; out.scaled = false; break;
+      case 'consult': out.rotulo = 'Sob consulta'; out.scaled = false; break;
+      case 'info': out.rotulo = ''; out.scaled = false; break;
+    }
+    out.setupRaw = s; out.mensalRaw = m; out.q = q; out.Q = Q;
+    return out;
+  }
+
+  function optLabel(key, val) {
+    var found = '';
+    CATALOG.forEach(function (bu) { (bu.opts || []).forEach(function (o) { if (o.key === key) o.options.forEach(function (p) { if (String(p[0]) === String(val)) found = p[1]; }); }); });
+    return found;
+  }
+  function baseTexto(it, r, st) {
+    var c = it.calc;
+    if (c.shared === 'renda') return ['Renda mensal', brl0(r.Q)];
+    if (it.qtyFrom === 'regime') return ['Regime', optLabel('regime', st.opt.regime)];
+    if (c.fat === 'faturamento') return ['Faturamento mensal', brl0(r.Q)];
+    if (it.base) return [it.base.curto || it.base.label, brl0(r.Q)];   /* curto = rótulo que cabe em uma linha na coluna BASE do PDF */
+    if (it.qty) return ['', it.qty.unit ? int(r.q) + ' ' + it.qty.unit : 'Qtd. ' + int(r.q)];
+    return ['', ''];
+  }
+
+  /* Valor digitado (itens "Sob consulta" e outros serviços): número em reais, nunca negativo, com centavos. */
+  function dinheiro(v) { return r2(Math.max(0, num(v, 0))); }
+  function valorManual(mapa, id) { return dinheiro(mapa ? mapa[id] : 0); }
+  function percentual(v) { var n = parseFloat(String(v == null ? '' : v).replace('%', '').replace(',', '.')); return isFinite(n) && n > 0 ? Math.min(n, 100) : 0; }
+  /* Outros serviços preenchidos: só entram os que têm nome. No máximo RULES.maxOutros, como as 4 linhas da planilha. */
+  function outrosValidos(st) {
+    return (Array.isArray(st.outros) ? st.outros : []).slice(0, RULES.maxOutros).map(function (o) {
+      o = o || {};
+      return { nome: String(o.nome || '').replace(/\s+/g, ' ').trim(), desc: String(o.desc || '').replace(/\s+/g, ' ').trim(), setup: dinheiro(o.setup), mensal: dinheiro(o.mensal) };
+    }).filter(function (o) { return o.nome; });
+  }
+
+  /* Quantas linhas estão marcadas (A&D e serviços): é a base do desconto por quantidade (I636 da planilha). */
+  function contarItens(st) {
+    var n = 0;
+    CATALOG.forEach(function (bu) { if (bu.ad && st.ad[bu.id]) n++; });
+    eachItem(function (it) { if (st.sel[it.id] && !it.foraDaContagem) n++; });
+    return n + outrosValidos(st).length;
+  }
+
+  /* Serviços que ficaram fora da proposta, por empresa: é o conteúdo do anexo.
+     Itens apenas informativos (success fee) não entram. O A&D aparece como primeiro item só das frentes que ainda não estão na proposta
+     (nas que já estão, a análise já foi feita ou já está contratada). */
+  function naoSelecionados(st) {
+    var out = [];
+    CATALOG.forEach(function (bu) {
+      var grupos = [], naProposta = !!(bu.ad && st.ad[bu.id]) || !!(bu.outros && outrosValidos(st).length);
+      bu.groups.forEach(function (g) { g.items.forEach(function (it) { if (st.sel[it.id]) naProposta = true; }); });
+      if (bu.ad && !naProposta) grupos.push({ title: '', items: [{ id: bu.id + '.ad', label: 'A&D', texto: bu.ad }] });
+      bu.groups.forEach(function (g) {
+        var itens = g.items.filter(function (it) { return !st.sel[it.id] && it.calc.type !== 'info'; }).map(function (it) {
+          return { id: it.id, label: it.label, texto: it.resumo || it.note || it.guia || '' };
+        });
+        if (!itens.length) return;
+        var ultimo = grupos[grupos.length - 1];
+        if (!g.title && ultimo && !ultimo.title) ultimo.items = ultimo.items.concat(itens);
+        else grupos.push({ title: g.title || '', items: itens });
+      });
+      var n = grupos.reduce(function (a, g) { return a + g.items.length; }, 0);
+      if (n) out.push({ id: bu.id, roman: bu.roman, name: bu.name, sub: bu.sub, naProposta: naProposta, grupos: grupos, n: n });
+    });
+    return out;
+  }
+
+  function compute(st) {
+    var n = contarItens(st);
+    var qd = Math.max(0, 1 - n * RULES.descontoPorItem);
+    var ind = Math.max(0, Math.min(RULES.maxIndicacoes, Math.round(num(st.pag.indicacoes, 0))));
+    var cb = ind * RULES.cashbackPorIndicacao;
+    var av = RULES.parcelas[st.pag.parcelas] || 0;
+    var renov = !!st.pag.renovacao;
+    var res = { itens: n, qd: qd, descQtd: 1 - qd, cb: cb, av: av, indicacoes: ind, bus: [], items: {}, variaveis: [] };
+    var tot = { setupGross: 0, setupQd: 0, setupCb: 0, setup: 0, mensalGross: 0, mensalQd: 0, mensal: 0 };
+
+    CATALOG.forEach(function (bu) {
+      var b = { id: bu.id, roman: bu.roman, name: bu.name, sub: bu.sub, lines: [], setup: 0, mensal: 0, count: 0 };
+      if (bu.ad && st.ad[bu.id]) {
+        var g0 = RULES.adSetup, f0 = r2(g0 * (1 - cb));
+        b.lines.push({ id: bu.id + '.ad', label: 'A&D', note: bu.ad, setup: f0, mensal: 0, isAd: true, baseLabel: '', baseText: '' });
+        b.setup += f0; b.count++;
+        tot.setupGross += g0; tot.setupQd += g0; tot.setupCb += f0; tot.setup += f0;
+      }
+      bu.groups.forEach(function (grp) {
+        var first = true;
+        grp.items.forEach(function (it) {
+          var r = calcItem(it, st);
+          var rt = r.scaled ? ratingDe(it, grp, st) : 1, k = r.scaled ? qd : 1;
+          var sBase = r.setupRaw * rt, mBase = r.mensalRaw * rt;
+          var sG = r2(sBase), mG = r2(mBase), sQ = r2(sBase * k), mQ = r2(mBase * k);
+          var sCb = r2(sBase * k * (1 - cb)), sF = r2(sBase * k * (1 - cb) * (1 - (it.semParcela ? 0 : av))), mF = r2(mBase * k * (1 - cb));
+          res.items[it.id] = { setup: sF, mensal: mF, rotulo: r.rotulo, Q: r.Q, q: r.q };
+          if (it.calc.type === 'info') {
+            var fee = percentual(st.opt[it.calc.from]);
+            res.items[it.id].rotulo = fee > 0 ? int(fee) + '% do valor captado' : 'Sob consulta';
+          }
+          /* Item "Sob consulta" com valor informado: o valor digitado é o valor final (sem rating e sem descontos), como nas células de valor da planilha. */
+          if (it.calc.type === 'consult') {
+            var manS = valorManual(st.manualSetup, it.id), manM = valorManual(st.manualMensal, it.id);
+            if (manS || manM) { sG = sQ = sCb = sF = manS; mG = mQ = mF = manM; res.items[it.id].setup = sF; res.items[it.id].mensal = mF; res.items[it.id].manual = true; }
+          }
+          if (!st.sel[it.id]) return;
+          var line = { id: it.id, label: it.label, note: it.note || (it.bullets && it.bullets.length ? undefined : it.guia), bullets: it.bullets, setup: sF, mensal: mF, rotulo: res.items[it.id].rotulo,
+            mensalText: it.mensalText, setupNote: it.setupNote };
+          var bt = baseTexto(it, r, st); line.baseLabel = bt[0]; line.baseText = bt[1];
+          if (it.feeAa && r.Q > 0) line.baseNote = 'equivale a ' + pct(mF * 12 / r.Q, 2) + ' a.a.';
+          if (first) {
+            var t = grp.title || '';
+            if (grp.titleFrom) t = t + ' · ' + WEALTH_TITULO[st.opt[grp.titleFrom]];
+            line.groupTitle = t;
+            line.groupNote = grp.fatNote ? 'Faturamento mensal considerado: ' + brl0(Math.max(0, num(st.bases[grp.fatNote], 0))) : grp.note;
+            first = false;
+          }
+          b.lines.push(line); b.count++;
+          b.setup += sF; b.mensal += mF;
+          tot.setupGross += sG; tot.setupQd += sQ; tot.setupCb += sCb; tot.setup += sF;
+          tot.mensalGross += mG; tot.mensalQd += mQ; tot.mensal += mF;
+          if (it.mensalText) res.variaveis.push({ bu: bu.name, label: it.label, texto: it.mensalText });
+          if (it.calc.type === 'info' && percentual(st.opt[it.calc.from]) > 0) res.variaveis.push({ bu: bu.name, label: it.label + ' (' + bu.name + ')', texto: line.rotulo });
+        });
+      });
+      /* Outros serviços: o valor digitado é o valor final (colunas T e U da planilha), sem rating e sem descontos. Cada linha conta como item (I636). */
+      if (bu.outros) outrosValidos(st).forEach(function (o, i) {
+        var linha = { id: bu.id + '.outro.' + (i + 1), label: o.nome, note: o.desc || undefined, setup: o.setup, mensal: o.mensal, manual: true, baseLabel: '', baseText: '' };
+        if (i === 0) linha.groupTitle = 'Outros serviços';
+        b.lines.push(linha); b.count++;
+        b.setup += o.setup; b.mensal += o.mensal;
+        tot.setupGross += o.setup; tot.setupQd += o.setup; tot.setupCb += o.setup; tot.setup += o.setup;
+        tot.mensalGross += o.mensal; tot.mensalQd += o.mensal; tot.mensal += o.mensal;
+      });
+      b.setup = r2(b.setup); b.mensal = r2(b.mensal);
+      if (!b.setup && !b.mensal) {
+        var rot = b.lines.map(function (l) { return l.rotulo; }).filter(Boolean);
+        b.rotulo = rot.indexOf('Sem custo') >= 0 ? 'Sem custo' : (rot.indexOf('Sob consulta') >= 0 ? 'Sob consulta' : (rot[0] || ''));
+        /* No PDF a frase "Sem custo" não aparece (Rascunho-12): a linha fica com traço nas duas colunas de valor. */
+        b.rotuloPdf = rot.indexOf('Sob consulta') >= 0 ? 'Sob consulta' : (rot.filter(function (x) { return x !== 'Sem custo'; })[0] || '');
+      }
+      if (b.count) res.bus.push(b);
+    });
+
+    ['setupGross', 'setupQd', 'setupCb', 'setup', 'mensalGross', 'mensalQd', 'mensal'].forEach(function (key) { tot[key] = r2(tot[key]); });
+    tot.descQdSetup = r2(tot.setupGross - tot.setupQd);
+    tot.descCbSetup = r2(tot.setupQd - tot.setupCb);
+    tot.descAv = r2(tot.setupCb - tot.setup);
+    tot.descQdMensal = r2(tot.mensalGross - tot.mensalQd);
+    tot.descCbMensal = r2(tot.mensalQd - tot.mensal);
+    tot.renovacao = renov;
+    tot.setupFinal = renov ? 0 : tot.setup;
+    tot.nParcelas = parseInt(st.pag.parcelas, 10) || 1;
+    tot.parcela = r2(tot.setupFinal / tot.nParcelas);
+    tot.ano1 = r2(tot.setupFinal + tot.mensal * 12);
+    res.tot = tot;
+    var d = parseISO(st.cliente.data);
+    var v = new Date(d.getTime()); v.setDate(v.getDate() + Math.max(1, Math.round(num(st.cliente.validadeDias, RULES.validadeDias))));
+    res.data = d; res.validade = v;
+    res.outros = naoSelecionados(st);
+    res.arquivo = aammdd(d) + '_' + (String(st.cliente.nome || 'CLIENTE').trim().replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ') || 'CLIENTE') + '_Ludo Group_PROPOSTA_R' + pad(Math.max(0, Math.round(num(st.cliente.revisao, 0)))) + '.pdf';
+    return res;
+  }
+
+  /* ---------- Documento PDF (pdfmake) ---------- */
+  var C = { navy: '#00214d', navy2: '#0d3168', blue: '#5271ff', caramel: '#a2876c', off: '#fffff9', ink: '#1b2536', gray: '#4c4c4c', mid: '#7d838f', line: '#e2e5ea', soft: '#f4f5f8', light: '#d9d9d9', silver: '#bfbfbf', white: '#ffffff', sand: '#f3eee8', caramelDark: '#8a6f54' };
+  var PAGE = { w: 595.28, h: 841.89, mx: 50 };
+
+  /* ---------- Logo (vetor) ----------
+     Redesenho geométrico do logo oficial (símbolo + LUDO), ajustado ponto a ponto sobre o PNG da pasta "01_ Logo" do Drive.
+     Caixa de 324 x 126,3: o símbolo ocupa o quadrado de 126,3 à esquerda. O símbolo é traço (duas linhas fechadas); as letras são preenchimento. */
+  var LOGO = {
+    w: 324.0, h: 126.3, traco: 5.51,
+    simbolo: ['M43.83 17.86A19.25 19.25 0 0 0 17.84 43.85L108.43 43.85A19.25 19.25 0 0 0 82.44 17.86L82.44 108.45A19.25 19.25 0 0 0 108.43 82.46L17.84 82.46A19.25 19.25 0 0 0 43.83 108.45Z', 'M81.51 17.47A19.25 19.25 0 0 0 44.75 17.47L108.81 81.53A19.25 19.25 0 0 0 108.81 44.77L44.75 108.83A19.25 19.25 0 0 0 81.51 108.83L17.45 44.77A19.25 19.25 0 0 0 17.45 81.53Z'],
+    letras: ['M150.67 37.97L154.81 37.97A1.45 1.45 0 0 1 156.26 39.42L156.26 91.94L185.88 91.94A1.45 1.45 0 0 1 187.33 93.38L187.33 97.53A1.45 1.45 0 0 1 185.88 98.98L150.67 98.98A1.45 1.45 0 0 1 149.22 97.53L149.22 39.42A1.45 1.45 0 0 1 150.67 37.97Z', 'M195.24 48.53L200.1 48.53A1.39 1.39 0 0 1 201.49 49.93L201.49 72.09A9.94 10.2 0 0 0 211.43 82.29A9.94 10.2 0 0 0 221.37 72.09L221.37 49.93A1.39 1.39 0 0 1 222.77 48.53L227.62 48.53A1.39 1.39 0 0 1 229.02 49.93L229.02 72.09A17.59 17.42 0 0 1 211.43 89.51A17.59 17.42 0 0 1 193.85 72.09L193.85 49.93A1.39 1.39 0 0 1 195.24 48.53Z', 'M241.66 48.31L254.51 48.31C265.72 48.31 274.58 57.25 274.58 68.56C274.58 79.87 265.72 88.81 254.51 88.81L241.66 88.81A1.46 1.46 0 0 1 240.2 87.35L240.2 49.77A1.46 1.46 0 0 1 241.66 48.31ZM247.44 55.69L247.44 81.38L255.44 81.38C262.27 81.38 267.44 75.85 267.44 68.53C267.44 61.22 262.27 55.69 255.44 55.69Z', 'M280.39 68.62A21.04 21.08 0 0 1 301.43 47.54A21.04 21.08 0 0 1 322.48 68.62A21.04 21.08 0 0 1 301.43 89.7A21.04 21.08 0 0 1 280.39 68.62ZM287.12 68.61A14.35 14.38 0 0 0 301.47 82.99A14.35 14.38 0 0 0 315.82 68.61A14.35 14.38 0 0 0 301.47 54.23A14.35 14.38 0 0 0 287.12 68.61ZM296.77 68.63A4.84 4.82 0 0 1 301.61 63.8A4.84 4.82 0 0 1 306.46 68.63A4.84 4.82 0 0 1 301.61 73.45A4.84 4.82 0 0 1 296.77 68.63Z']
+  };
+  function logoSvg(cor, o) {
+    o = o || {};
+    var W = o.simbolo ? LOGO.h : LOGO.w, caminho = function (d) { return '<path d="' + d + '"/>'; };
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + LOGO.h + '" width="' + W + '" height="' + LOGO.h + '">' +
+      '<g fill="none" stroke="' + cor + '" stroke-width="' + (o.traco || LOGO.traco) + '" stroke-linejoin="round">' + LOGO.simbolo.map(caminho).join('') + '</g>' +
+      (o.simbolo ? '' : '<g fill="' + cor + '">' + LOGO.letras.map(caminho).join('') + '</g>') + '</svg>';
+  }
+
+  /* Largura aproximada (em "em") de um valor em Poppins Light, para o número sempre caber em uma linha no bloco. */
+  var LARG = { '0': 0.616, '1': 0.292, '2': 0.572, '3': 0.585, '4': 0.613, '5': 0.617, '6': 0.629, '7': 0.533, '8': 0.624, '9': 0.625, 'R': 0.587, '$': 0.597, ' ': 0.274, '.': 0.182, ',': 0.173 };
+  function tamanhoQueCabe(txt, largura, max) {
+    var em = 0; txt = String(txt);
+    for (var i = 0; i < txt.length; i++) em += LARG[txt[i]] != null ? LARG[txt[i]] : 0.66;
+    return Math.max(10, Math.min(max, Math.floor((largura / em) * 2) / 2));
+  }
+  /* Como a implementação é paga, em uma frase: "6x de R$ 2.634,77 no boleto", "à vista no Pix". */
+  var FORMA_FRASE = { 'Pix': 'no Pix', 'Boleto': 'no boleto', 'Cartão de crédito': 'no cartão de crédito' };
+  function pagamentoFrase(st, tot) {
+    if (tot.renovacao) return 'Renovação de contrato';
+    if (!tot.setupFinal) return ' ';   /* nada a pagar de implementação (só itens sem custo ou sob consulta): não há parcela para descrever */
+    return (tot.nParcelas > 1 ? tot.nParcelas + 'x de ' + brl(tot.parcela) : 'À vista') + ' ' + (FORMA_FRASE[st.pag.forma] || ('· ' + st.pag.forma));
+  }
+  function eyebrow(t, color) { return { text: String(t).toUpperCase(), fontSize: 7, characterSpacing: 1.6, color: color || C.caramel, bold: true }; }
+  function section(n, kicker, title, lead) {
+    var st = [
+      { columns: [{ text: typeof n === 'number' ? pad(n) : String(n), width: 'auto', font: 'PoppinsX', fontSize: 8, color: C.caramel, bold: true, characterSpacing: 1 }, { canvas: [{ type: 'line', x1: 0, y1: 5.5, x2: 22, y2: 5.5, lineWidth: 0.8, lineColor: C.caramel }], width: 30, margin: [6, 0, 0, 0] }, eyebrow(kicker)], columnGap: 0 },
+      { text: title, font: 'PoppinsX', fontSize: 21, color: C.navy, lineHeight: 1.1, margin: [0, 6, 0, 0] }
+    ];
+    if (lead) st.push({ text: lead, fontSize: 9.5, color: C.gray, margin: [0, 6, 90, 0], lineHeight: 1.35 });
+    return { stack: st, margin: [0, 0, 0, 14], unbreakable: true };
+  }
+  function money(v, o) { o = o || {}; return { text: brl(v), alignment: 'right', fontSize: o.size || 9, bold: !!o.bold, color: o.color || C.ink, noWrap: true }; }
+  function dash() { return { text: '–', alignment: 'right', color: C.silver }; }
+
+  var tableLayout = {
+    hLineWidth: function (i, node) { return (i === 0 || i === node.table.body.length) ? 0 : (i === 1 ? 0.9 : 0.5); },
+    vLineWidth: function () { return 0; },
+    hLineColor: function (i) { return i === 1 ? C.navy : C.line; },
+    paddingLeft: function (i) { return i === 0 ? 0 : 8; },
+    paddingRight: function () { return 0; },
+    paddingTop: function (i) { return i === 0 ? 4 : 7; },
+    paddingBottom: function (i) { return i === 0 ? 6 : 7; }
+  };
+
+  function wBU() { return ['*', 80, 74, 76]; }
+  var nestedLayout = {
+    hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; },
+    paddingLeft: function (i) { return i === 0 ? 0 : 8; }, paddingRight: function () { return 0; },
+    paddingTop: function () { return 0; }, paddingBottom: function () { return 0; }
+  };
+  var subLayout = {
+    hLineWidth: function (i) { return i === 1 ? 0.9 : 0; }, vLineWidth: function () { return 0; },
+    hLineColor: function () { return C.silver; },
+    paddingLeft: function (i) { return i === 0 ? 0 : 8; }, paddingRight: function () { return 0; },
+    paddingTop: function (i) { return i === 0 ? 0 : 7; }, paddingBottom: function (i) { return i === 0 ? 7 : 0; }
+  };
+  function buTable(b) {
+    var th = function (t, right) { return { text: t, fontSize: 6.5, characterSpacing: 1, color: C.mid, bold: true, alignment: right ? 'right' : 'left', margin: [0, 16, 0, 0] }; };
+    var body = [[
+      { stack: [
+        { text: [{ text: b.roman + '   ', color: C.caramel, bold: true, fontSize: 8.5 }, { text: b.name, bold: true, color: C.navy, fontSize: 12 }] },
+        { text: b.sub, color: C.mid, fontSize: 8, margin: [0, 1, 0, 0] }
+      ] },
+      th('BASE'), th('IMPLEMENTAÇÃO', true), th('MENSALIDADE', true)
+    ]];
+    var starts = {}, temSub = b.lines.length > 1;
+    b.lines.forEach(function (l, idx) {
+      var left = [{ text: l.label, bold: true, fontSize: 9.2, color: C.ink }];
+      if (l.note) left.push({ text: l.note, fontSize: 7.8, color: C.gray, margin: [0, 2, 0, 0], lineHeight: 1.3 });
+      if (l.bullets && l.bullets.length) left.push({ ul: l.bullets.slice(), fontSize: 7.8, color: C.gray, margin: [0, 3, 0, 0], lineHeight: 1.3, markerColor: C.caramel });
+      var base = [];
+      if (l.baseLabel) base.push({ text: l.baseLabel, fontSize: 7, color: C.mid });
+      base.push({ text: l.baseText || '', fontSize: 8, color: C.gray });
+      if (l.baseNote) base.push({ text: l.baseNote, fontSize: 7, color: C.mid, margin: [0, 1, 0, 0] });
+      var cs, cm;
+      if (l.rotulo != null && l.rotulo !== '' && l.rotulo !== 'Sem custo' && !l.setup && !l.mensal) {
+        cs = { text: l.rotulo, alignment: 'right', fontSize: 8, color: C.mid, colSpan: 2 }; cm = {};
+      } else {
+        cs = l.setup ? { stack: [money(l.setup)].concat(l.setupNote ? [{ text: l.setupNote, fontSize: 6.8, color: C.mid, alignment: 'right', margin: [0, 1, 0, 0] }] : []) } : dash();
+        if (l.mensal) cm = { stack: [money(l.mensal)].concat(l.mensalText ? [{ text: l.mensalText, fontSize: 6.8, color: C.mid, alignment: 'right', margin: [0, 1, 0, 0] }] : []) };
+        else if (l.mensalText) cm = { text: l.mensalText, fontSize: 7.2, color: C.gray, alignment: 'right' };
+        else cm = dash();
+      }
+      var row = [{ stack: left, margin: [0, 0, 6, 0] }, { stack: base }, cs, cm];
+      var ultimo = temSub && idx === b.lines.length - 1;
+      if (!l.groupTitle && !ultimo) { body.push(row); return; }
+      /* Título do grupo e subtotal viajam na mesma linha do item, para nunca ficarem sozinhos numa quebra de página. */
+      var stack = [];
+      if (l.groupTitle) {
+        starts[body.length] = true;
+        stack.push({ text: [{ text: l.groupTitle, bold: true, fontSize: 7.8, color: C.navy }, l.groupNote ? { text: '   ' + l.groupNote, fontSize: 7.4, color: C.mid } : ''], margin: [0, 1, 0, 8], lineHeight: 1.3 });
+      }
+      var inner = [row];
+      if (ultimo) inner.push([
+        { text: 'Subtotal ' + b.name, fontSize: 8, color: C.mid, bold: true, margin: [0, 1, 0, 0] }, {},
+        b.setup ? money(b.setup, { bold: true, color: C.navy }) : dash(),
+        b.mensal ? money(b.mensal, { bold: true, color: C.navy }) : dash()
+      ]);
+      stack.push({ table: { widths: wBU(), body: inner }, layout: ultimo ? subLayout : nestedLayout });
+      body.push([{ colSpan: 4, stack: stack }, {}, {}, {}]);
+    });
+    var layout = Object.assign({}, tableLayout, {
+      hLineWidth: function (i, node) { return i === 0 ? 0 : (i === node.table.body.length ? (temSub ? 0 : 0.5) : (i === 1 ? 0.9 : (starts[i] ? 0.8 : 0.5))); },
+      hLineColor: function (i) { return i === 1 ? C.navy : (starts[i] ? C.silver : C.line); },
+      paddingBottom: function (i, node) { return i === 0 ? 6 : (temSub && i === node.table.body.length - 1 ? 2 : 7); }
+    });
+    return { table: { headerRows: 1, keepWithHeaderRows: 1, dontBreakRows: true, widths: wBU(), body: body }, layout: layout, margin: [0, 0, 0, 20] };
+  }
+
+  /* Resumo em três blocos de cores distintas: empresas (areia), implementação (azul) e mensalidade (navy).
+     Ficam em uma única linha de tabela para terem sempre a mesma altura. Os dois custos são os blocos de destaque. */
+  /* Atenção: o pdfmake altera os vetores de larguras que recebe. Por isso as constantes abaixo são só números,
+     e cada tabela recebe um vetor novo (nunca um vetor compartilhado entre tabelas ou entre gerações). */
+  var TILE_1 = 140, TILE_GAP = 8, TILE_PAD = { l: 14, t: 13, r: 12, b: 13 };
+  var semBordas = { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, paddingLeft: function () { return 0; }, paddingRight: function () { return 0; }, paddingTop: function () { return 0; }, paddingBottom: function () { return 0; } };
+  function resumoBlocos(r, st) {
+    var tot = r.tot, n = r.bus.length;
+    var larguraCusto = (PAGE.w - PAGE.mx * 2 - TILE_1 - TILE_GAP * 2) / 2 - TILE_PAD.l - TILE_PAD.r;
+    var bloco = function (fundo, rotulo, corRotulo, valor, corValor, sub, corSub) {
+      return { fillColor: fundo, margin: [TILE_PAD.l, TILE_PAD.t, TILE_PAD.r, TILE_PAD.b], stack: [
+        eyebrow(rotulo, corRotulo),
+        { text: valor, font: 'PoppinsX', fontSize: tamanhoQueCabe(valor, larguraCusto, 22), color: corValor, margin: [0, 6, 0, 0], lineHeight: 1, noWrap: true },
+        { text: sub, fontSize: 7.5, color: corSub, margin: [0, 5, 0, 0], lineHeight: 1.25 }
+      ] };
+    };
+    return { table: { widths: [TILE_1, TILE_GAP, '*', TILE_GAP, '*'], body: [[
+      bloco(C.sand, 'Empresas do projeto', C.caramelDark, String(n), C.navy, n === 1 ? 'frente de atuação' : 'frentes de atuação', C.gray), { text: '' },
+      bloco(C.blue, 'Implementação', C.white, tot.renovacao ? 'Isenta' : brl(tot.setupFinal), C.white, pagamentoFrase(st, tot), C.white), { text: '' },
+      bloco(C.navy, 'Assinatura mensal', C.light, brl(tot.mensal), C.off, 'por mês', C.silver)
+    ]] }, layout: semBordas, margin: [0, 0, 0, 10] };
+  }
+  function kv(k, v) { return { stack: [eyebrow(k, C.mid), { text: v, fontSize: 9.5, color: C.ink, margin: [0, 3, 0, 0] }] }; }
+  /* Rótulo em caixa normal, para rótulos longos caberem em uma linha. */
+  function kv2(k, v) { return { stack: [{ text: k, fontSize: 7.5, color: C.mid }, { text: v, fontSize: 9.5, color: C.ink, margin: [0, 2, 0, 0] }] }; }
+
+  /* ---------- Anexo: um bloco por empresa, serviços em colunas ----------
+     Formato compacto, no estilo da planilha: "Nome do serviço: descrição" em um único parágrafo.
+     O último item de um grupo, quando sobra sozinho na linha, ocupa a largura toda. */
+  var ANEXO_COLS = 2, ANEXO_GAP = 18;
+  function anexoLinha(celulas) {
+    var n = celulas.length, w = [], linha = [];
+    for (var i = 0; i < ANEXO_COLS; i++) w.push('*');
+    if (n === 1) { linha.push(Object.assign({ colSpan: ANEXO_COLS }, celulas[0])); for (i = 1; i < ANEXO_COLS; i++) linha.push({}); }
+    else for (i = 0; i < ANEXO_COLS; i++) linha.push(celulas[i] || { text: '' });
+    return { widths: w, linha: linha };
+  }
+  var anexoInterno = Object.assign({}, semBordas, { paddingLeft: function (i) { return i === 0 ? 0 : ANEXO_GAP; } });
+  function anexoBloco(o) {
+    var item = function (it) {
+      var temTexto = !!it.texto, fim = /[.:!?]$/.test(it.label) ? ' ' : ': ';
+      var run = [{ text: it.label + (temTexto ? fim : ''), bold: true, color: C.ink }];
+      if (temTexto) run.push({ text: it.texto, color: C.gray });
+      return { columns: [{ width: 9, text: '+', color: C.blue, bold: true, fontSize: 7.8 }, { width: '*', text: run, fontSize: 7.4, lineHeight: 1.25 }], columnGap: 0 };
+    };
+    var vazia = function () { var v = []; for (var i = 1; i < ANEXO_COLS; i++) v.push({}); return v; };
+    var body = [[{ colSpan: ANEXO_COLS, text: [{ text: o.roman + '   ', color: C.caramel, bold: true, fontSize: 8 }, { text: o.name, bold: true, color: C.navy, fontSize: 10.5 }, { text: '   ' + o.sub, color: C.mid, fontSize: 7.6 }] }].concat(vazia())];
+    var larguras = anexoLinha([]).widths;
+    o.grupos.forEach(function (g) {
+      for (var i = 0; i < g.items.length; i += ANEXO_COLS) {
+        var L1 = anexoLinha(g.items.slice(i, i + ANEXO_COLS).map(item));
+        /* O título do grupo viaja na mesma linha dos primeiros itens, para não ficar sozinho no fim da página. */
+        if (i === 0 && g.title) body.push([{ colSpan: ANEXO_COLS, stack: [
+          { text: g.title.toUpperCase(), fontSize: 6.2, characterSpacing: 1, bold: true, color: C.caramelDark, margin: [0, 1.5, 0, 4] },
+          { table: { widths: L1.widths, body: [L1.linha] }, layout: anexoInterno }
+        ] }].concat(vazia()));
+        else body.push(L1.linha);
+      }
+    });
+    return { table: { headerRows: 1, keepWithHeaderRows: 1, dontBreakRows: true, widths: larguras, body: body }, layout: {
+      hLineWidth: function (i) { return i === 1 ? 0.8 : 0; }, vLineWidth: function () { return 0; }, hLineColor: function () { return C.navy; },
+      paddingLeft: function (i) { return i === 0 ? 0 : ANEXO_GAP; }, paddingRight: function () { return 0; },
+      paddingTop: function (i) { return i === 0 ? 0 : (i === 1 ? 5.5 : 2.5); }, paddingBottom: function (i) { return i === 0 ? 3.5 : 2.5; }
+    }, margin: [0, 0, 0, 11] };
+  }
+
+  function buildDoc(st, r) {
+    var cli = st.cliente, tot = r.tot;
+    var nome = (cli.nome || '').trim() || 'Cliente';
+    var primeiro = primeiroNome(nome);
+    var content = [], sec = 0;
+    var docTxt = String(cli.doc || '').trim() ? ((docTipo(cli.doc) || 'CPF/CNPJ') + ' ' + docFormatado(cli.doc)) : '';
+    var regua = function (w) { return { canvas: [{ type: 'line', x1: 0, y1: 0, x2: w || (PAGE.w - PAGE.mx * 2), y2: 0, lineWidth: 0.9, lineColor: C.navy }], margin: [0, 5, 0, 10] }; };
+
+    /* ----- Capa ----- */
+    content.push({
+      stack: [
+        { svg: logoSvg(C.silver), width: 176 },
+        { text: 'FINANCE AS A SERVICE', fontSize: 6.8, color: C.silver, characterSpacing: 2.6, margin: [1, 13, 0, 0] },
+        { text: 'PROPOSTA COMERCIAL', fontSize: 8, bold: true, characterSpacing: 3.2, color: C.caramel, margin: [0, 220, 0, 12] },
+        { text: nome, font: 'PoppinsX', fontSize: nome.length > 28 ? 30 : 38, color: C.off, lineHeight: 1.08, margin: [0, 0, 150, 0] },
+        cli.empresa ? { text: cli.empresa, fontSize: 13, color: C.light, margin: [0, 8, 150, 0] } : { text: '' },
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 44, y2: 0, lineWidth: 1.4, lineColor: C.blue }], margin: [0, 22, 0, 14] },
+        { text: 'Soluções financeiras integradas em um único ecossistema.', fontSize: 10.5, color: C.light, margin: [0, 0, 210, 0], lineHeight: 1.4 }
+      ]
+    });
+    content.push({
+      absolutePosition: { x: PAGE.mx, y: 742 },
+      columns: [
+        { width: 110, stack: [eyebrow('Proposta nº', C.silver), { text: cli.numero + ' · R' + pad(num(cli.revisao, 0)), fontSize: 9.5, color: C.off, margin: [0, 3, 0, 0] }] },
+        { width: 110, stack: [eyebrow('Data', C.silver), { text: dataBR(r.data), fontSize: 9.5, color: C.off, margin: [0, 3, 0, 0] }] },
+        { width: 110, stack: [eyebrow('Válida até', C.silver), { text: dataBR(r.validade), fontSize: 9.5, color: C.off, margin: [0, 3, 0, 0] }] },
+        { width: '*', stack: [eyebrow('Consultor', C.silver), { text: cli.consultor || '–', fontSize: 9.5, color: C.off, margin: [0, 3, 0, 0] }] }
+      ],
+      pageBreak: 'after'
+    });
+
+    /* ----- Abertura + resumo ----- */
+    var nomesBu = r.bus.map(function (b) { return b.name; });
+    content.push({ text: [{ text: primeiro + ', ', color: C.navy }, { text: 'esta é a proposta da Ludo Group para você.', color: C.navy }], font: 'PoppinsX', fontSize: 24, lineHeight: 1.12, margin: [0, 6, 120, 10] });
+    content.push({ text: 'Ela reúne as soluções recomendadas a partir da sua Análise & Diagnóstico. Em um único ecossistema, cuidamos das frentes selecionadas abaixo com uma equipe dedicada e acompanhamento contínuo.', fontSize: 10, color: C.gray, lineHeight: 1.45, margin: [0, 0, 110, 18] });
+    content.push(resumoBlocos(r, st));
+    if (nomesBu.length) content.push({ text: nomesBu.join('  ·  '), fontSize: 8.5, color: C.mid, margin: [0, 0, 0, 26] });
+
+    /* ----- Diagnóstico ----- */
+    var diag = String(st.diagnostico || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 10);
+    if (diag.length) {
+      content.push(section(++sec, 'Diagnóstico', 'O que identificamos', 'Os pontos principais da sua Análise & Diagnóstico, que orientam esta proposta.'));
+      var rows = diag.map(function (t, i) {
+        return [{ text: pad(i + 1), font: 'PoppinsX', fontSize: 13, color: C.caramel, margin: [0, 0, 0, 0] }, { text: t, fontSize: 10, color: C.ink, lineHeight: 1.35, margin: [0, 2, 0, 0] }];
+      });
+      content.push({ table: { widths: [26, '*'], body: rows, dontBreakRows: true }, layout: { hLineWidth: function (i) { return i === 0 ? 0 : 0.5; }, vLineWidth: function () { return 0; }, hLineColor: function () { return C.line; }, paddingLeft: function () { return 0; }, paddingRight: function () { return 0; }, paddingTop: function () { return 7; }, paddingBottom: function () { return 7; } }, margin: [0, 0, 0, 26] });
+    }
+
+    /* ----- Soluções ----- */
+    content.push(Object.assign(section(++sec, 'Solução', 'Soluções recomendadas', 'O escopo de cada frente, a base de cálculo considerada e o investimento correspondente.'), diag.length ? { pageBreak: 'before' } : {}));
+    if (!r.bus.length) content.push({ text: 'Nenhuma solução selecionada.', color: C.mid, margin: [0, 0, 0, 20] });
+    r.bus.forEach(function (b) { content.push(buTable(b)); });
+
+    /* ----- Investimento ----- */
+    content.push(Object.assign(section(++sec, 'Investimento', 'Investimento', 'Implementação é o valor único de início do trabalho. Assinatura é a mensalidade do acompanhamento.'), { pageBreak: 'before' }));
+    var ib = [[
+      { text: 'EMPRESA', fontSize: 6.5, characterSpacing: 1, color: C.mid, bold: true },
+      { text: 'IMPLEMENTAÇÃO', fontSize: 6.5, characterSpacing: 1, color: C.mid, bold: true, alignment: 'right' },
+      { text: 'MENSALIDADE', fontSize: 6.5, characterSpacing: 1, color: C.mid, bold: true, alignment: 'right' }
+    ]];
+    r.bus.forEach(function (b) {
+      ib.push([{ text: [{ text: b.roman + '   ', color: C.caramel, bold: true, fontSize: 8 }, { text: b.name, bold: true, color: C.ink, fontSize: 9.5 }, { text: '   ' + b.sub, color: C.mid, fontSize: 7.8 }] }, (!b.setup && !b.mensal && b.rotuloPdf) ? { text: b.rotuloPdf, colSpan: 2, alignment: 'right', fontSize: 8, color: C.mid } : (b.setup ? money(b.setup) : dash()), (!b.setup && !b.mensal && b.rotuloPdf) ? {} : (b.mensal ? money(b.mensal) : dash())]);
+    });
+    var menos = function (v) { return v > 0 ? { text: '- ' + brl(v), alignment: 'right', color: C.blue, noWrap: true } : dash(); };
+    var temDesc = tot.descQdSetup > 0 || tot.descQdMensal > 0 || tot.descCbSetup > 0 || tot.descCbMensal > 0 || tot.descAv > 0 || tot.renovacao;
+    if (temDesc) {
+      ib.push([{ text: 'Subtotal sem descontos', fontSize: 8.5, color: C.gray }, money(tot.setupGross, { color: C.gray }), money(tot.mensalGross, { color: C.gray })]);
+      if (tot.descQdSetup > 0 || tot.descQdMensal > 0) ib.push([{ text: 'Desconto pela quantidade de produtos contratados (' + r.itens + (r.itens === 1 ? ' item' : ' itens') + ', ' + pctAuto(r.descQtd) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descQdSetup), menos(tot.descQdMensal)]);
+      if (tot.descCbSetup > 0 || tot.descCbMensal > 0) ib.push([{ text: 'Cashback por indicações (' + r.indicacoes + (r.indicacoes === 1 ? ' indicação qualificada' : ' indicações qualificadas') + ', ' + pct(r.cb) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descCbSetup), menos(tot.descCbMensal)]);
+      if (tot.descAv > 0) ib.push([{ text: 'Desconto da implementação em ' + st.pag.parcelas + ' (' + pct(r.av) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descAv), dash()]);
+      if (tot.renovacao) ib.push([{ text: 'Renovação de contrato: implementação isenta', fontSize: 8.5, color: C.blue }, menos(tot.setup), dash()]);
+    }
+    content.push({ table: { headerRows: 1, widths: ['*', 96, 96], body: ib, dontBreakRows: true }, layout: tableLayout, margin: [0, 0, 0, 16] });
+
+    var larguraCaixa = (PAGE.w - PAGE.mx * 2) / 2 - 36;
+    content.push({
+      unbreakable: true,
+      stack: [
+        { table: { widths: ['*', '*'], body: [[
+          { fillColor: C.blue, margin: [18, 16, 18, 16], stack: [eyebrow('Implementação (setup)', C.white), { text: tot.renovacao ? 'Isenta' : brl(tot.setupFinal), font: 'PoppinsX', fontSize: tamanhoQueCabe(tot.renovacao ? 'Isenta' : brl(tot.setupFinal), larguraCaixa, 25), color: C.white, margin: [0, 6, 0, 4], lineHeight: 1, noWrap: true }, { text: pagamentoFrase(st, tot), fontSize: 8.5, color: C.white }] },
+          { fillColor: C.navy, margin: [18, 16, 18, 16], stack: [eyebrow('Assinatura (mensalidade)', C.silver), { text: brl(tot.mensal), font: 'PoppinsX', fontSize: tamanhoQueCabe(brl(tot.mensal), larguraCaixa, 25), color: C.off, margin: [0, 6, 0, 4], lineHeight: 1, noWrap: true }, { text: 'por mês', fontSize: 8.5, color: C.light }] }
+        ]] }, layout: semBordas, margin: [0, 0, 0, 16] },
+        { columns: [
+          Object.assign(kv2('Forma de pagamento da implementação', tot.renovacao ? 'Não se aplica' : st.pag.forma), { width: 188 }),
+          Object.assign(kv2('Parcelamento da implementação', tot.renovacao ? 'Não se aplica' : (st.pag.parcelas + (r.av > 0 ? ' (' + pct(r.av) + ' de desconto)' : ''))), { width: 165 }),
+          Object.assign(kv2('Proposta válida até', dataBR(r.validade)), { width: '*' })
+        ], columnGap: 14, margin: [0, 0, 0, 12] },
+        { text: 'Pagamento da implementação: 10% de desconto em 1x, 5% em 3x e 3% em 6x. Cashback por indicações: 1% de desconto para cada indicação qualificada, limitado a 15.', fontSize: 7.8, color: C.mid, lineHeight: 1.35, margin: [0, 0, 60, 0] }
+      ], margin: [0, 0, 0, 18]
+    });
+
+    if (r.variaveis.length) {
+      content.push({ unbreakable: true, margin: [0, 0, 0, 18], stack: [
+        eyebrow('Honorários variáveis', C.navy),
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE.w - PAGE.mx * 2, y2: 0, lineWidth: 0.9, lineColor: C.navy }], margin: [0, 5, 0, 8] }
+      ].concat(r.variaveis.map(function (v) { return { columns: [{ text: v.label, fontSize: 8.5, color: C.ink, width: '*' }, { text: v.texto, fontSize: 8.5, color: C.gray, alignment: 'right', width: 190 }], margin: [0, 0, 0, 4] }; })) });
+    }
+
+    /* ----- Dados para faturamento ----- */
+    var dados = [['Cliente', nome]];
+    if (String(cli.empresa || '').trim()) dados.push(['Empresa', cli.empresa.trim()]);
+    if (docTxt) dados.push([docTipo(cli.doc) || 'CPF ou CNPJ', docFormatado(cli.doc)]);
+    if (String(cli.email || '').trim()) dados.push(['E-mail', cli.email.trim()]);
+    if (String(cli.telefone || '').trim()) dados.push(['Telefone', telFormatado(cli.telefone)]);
+    if (docTxt || String(cli.email || '').trim() || String(cli.telefone || '').trim()) {
+      var linhas = [];
+      for (var di = 0; di < dados.length; di += 3) {
+        var cols = dados.slice(di, di + 3).map(function (p) { return Object.assign(kv(p[0], p[1]), { width: '*' }); });
+        while (cols.length < 3) cols.push({ text: '', width: '*' });
+        linhas.push({ columns: cols, columnGap: 14, margin: [0, 0, 0, 10] });
+      }
+      content.push({ unbreakable: true, margin: [0, 0, 0, 14], stack: [eyebrow('Dados para faturamento', C.navy), regua()].concat(linhas) });
+    }
+
+    /* ----- Próximos passos, notas e aceite ----- */
+    var passos = (st.passos || []).map(function (s) { return String(s || '').trim(); }).filter(Boolean).slice(0, 5);
+    var fim = [section(++sec, 'Próximos passos', 'Para começar')];
+    if (passos.length) {
+      fim.push({ columns: passos.map(function (p, i) {
+        return { width: '*', stack: [{ text: pad(i + 1), font: 'PoppinsX', fontSize: 16, color: C.blue }, { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 18, y2: 0, lineWidth: 0.9, lineColor: C.blue }], margin: [0, 3, 0, 6] }, { text: p, fontSize: 9, color: C.ink, lineHeight: 1.3 }] };
+      }), columnGap: 16, margin: [0, 0, 0, 22] });
+    }
+    content.push({ stack: fim, unbreakable: true });
+
+    var notas = RULES.notas.filter(function (n) { return !n.quando || st.sel[n.quando]; });
+    content.push({ unbreakable: true, margin: [0, 0, 0, 26], stack: [
+      eyebrow('Notas e observações', C.navy),
+      { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE.w - PAGE.mx * 2, y2: 0, lineWidth: 0.9, lineColor: C.navy }], margin: [0, 5, 0, 8] }
+    ].concat(notas.map(function (n, i) { return { columns: [{ text: String(i + 1), width: 14, fontSize: 7.8, color: C.caramel, bold: true }, { text: n.texto, fontSize: 7.8, color: C.gray, lineHeight: 1.4 }], margin: [0, 0, 0, 4] }; })) });
+
+    var subCliente = [String(cli.empresa || '').trim(), docTxt].filter(Boolean).join(' · ') || 'Cliente';
+    content.push({ unbreakable: true, stack: [
+      eyebrow('Aceite', C.navy),
+      regua(),
+      { text: 'De acordo com as condições desta proposta, válida até ' + dataBR(r.validade) + '.', fontSize: 9, color: C.gray, margin: [0, 0, 0, 44] },
+      { columns: [
+        { stack: [{ canvas: [{ type: 'line', x1: 0, y1: 0, x2: 215, y2: 0, lineWidth: 0.6, lineColor: C.gray }] }, { text: nome, fontSize: 9, bold: true, color: C.ink, margin: [0, 6, 0, 0] }, { text: subCliente, fontSize: 7.8, color: C.mid }] },
+        { stack: [{ canvas: [{ type: 'line', x1: 0, y1: 0, x2: 215, y2: 0, lineWidth: 0.6, lineColor: C.gray }] }, { text: cli.consultor || 'Ludo Group', fontSize: 9, bold: true, color: C.ink, margin: [0, 6, 0, 0] }, { text: 'Ludo Group' + (cli.contato ? ' · ' + cli.contato : ''), fontSize: 7.8, color: C.mid }] }
+      ], columnGap: 40 }
+    ] });
+
+    /* ----- Anexo: outras soluções, NÃO contratadas -----
+       O título, a abertura e o cabeçalho de cada página do anexo deixam claro que nada ali faz parte da proposta. */
+    var outros = st.anexo === false ? [] : (r.outros || naoSelecionados(st));
+    var anexoAbre = null;
+    if (outros.length) {
+      var lead = [
+        'Os serviços abaixo ', { text: 'não fazem parte desta proposta', bold: true, color: C.ink },
+        '. São outras soluções da Ludo Group, que podem ser incluídas quando fizer sentido para você. Quanto mais soluções contratadas, maior o desconto total' +
+        (r.descQtd > 0 ? ': esta proposta já tem ' + r.itens + (r.itens === 1 ? ' item' : ' itens') + ' e ' + pctAuto(r.descQtd) + ' de desconto por quantidade.' : '.')
+      ];
+      var abre = section('A', 'Anexo', ['Outras soluções da Ludo Group\n', { text: 'não contratadas', bold: true, color: C.blue }], lead);
+      anexoAbre = abre;
+      abre.stack[abre.stack.length - 1].margin = [0, 6, 0, 0];   /* o texto de abertura usa a largura toda para o anexo render mais */
+      content.push(Object.assign(abre, { pageBreak: 'before' }));
+      var cta = { margin: [0, 2, 0, 0], table: { widths: ['*'], body: [[{ fillColor: C.soft, margin: [14, 11, 14, 11], text: [
+        { text: 'Quer incluir algum destes serviços? ', bold: true, color: C.navy },
+        { text: 'Fale com ' + (String(cli.consultor || '').trim() || 'o seu consultor') + ' e atualizamos a sua proposta.' + (String(cli.contato || '').trim() ? ' Contato: ' + String(cli.contato).trim() + '.' : ''), color: C.gray }
+      ], fontSize: 8.8, lineHeight: 1.3 }]] }, layout: semBordas };
+      /* A chamada final nunca fica sozinha em uma página: viaja junto com o último bloco, quando ele é curto. */
+      outros.forEach(function (o, i) {
+        var bloco = anexoBloco(o);
+        if (i < outros.length - 1) content.push(bloco);
+        else if (o.n <= 12) content.push({ unbreakable: true, stack: [bloco, cta] });
+        else { content.push(bloco); content.push(Object.assign({ unbreakable: true }, cta)); }
+      });
+    }
+
+    var ct = RULES.contato;
+    return {
+      pageSize: 'A4',
+      pageMargins: [PAGE.mx, 74, PAGE.mx, 58],
+      info: { title: 'Proposta comercial - ' + nome, author: 'Ludo Group', subject: 'Proposta comercial Ludo Group', creator: 'Ludo Group · Gerador de propostas (' + RULES.versao + ')' },
+      defaultStyle: { font: 'Poppins', fontSize: 9, color: C.ink, lineHeight: 1.22 },
+      background: function (page, size) {
+        if (page !== 1) return null;
+        /* Fundo navy, faixa inferior mais escura e o símbolo do logo ampliado, tom sobre tom, sangrando no canto superior direito. */
+        return [
+          { canvas: [{ type: 'rect', x: 0, y: 0, w: size.width, h: size.height, color: C.navy }, { type: 'rect', x: 0, y: size.height - 132, w: size.width, h: 132, color: '#001a3d' }] },
+          { svg: logoSvg('#0a2c5e', { simbolo: true }), width: 560, absolutePosition: { x: size.width - 300, y: -64 } }
+        ];
+      },
+      header: function (page) {
+        if (page === 1) return null;
+        /* O cabeçalho é montado depois da diagramação, então já se sabe em que página o anexo começa. */
+        var pos = anexoAbre && anexoAbre.positions && anexoAbre.positions[0];
+        var noAnexo = !!pos && page >= pos.pageNumber;
+        return { margin: [PAGE.mx, 28, PAGE.mx, 0], stack: [
+          { columns: [
+            { svg: logoSvg(C.silver), width: 56 },
+            noAnexo
+              ? { width: '*', text: [{ text: 'ANEXO  ·  ', color: C.mid }, { text: 'SOLUÇÕES NÃO CONTRATADAS', color: C.blue, bold: true }], alignment: 'right', fontSize: 6.8, characterSpacing: 1.1, margin: [0, 9.5, 0, 0], noWrap: true }
+              : { width: '*', text: 'Proposta comercial · ' + (nome.length > 46 ? nome.slice(0, 44).trim() + '…' : nome), alignment: 'right', fontSize: 7.5, color: C.mid, margin: [0, 9, 0, 0], noWrap: true }
+          ] },
+          { canvas: [{ type: 'line', x1: 0, y1: 0, x2: PAGE.w - PAGE.mx * 2, y2: 0, lineWidth: 0.5, lineColor: C.line }], margin: [0, 5, 0, 0] }
+        ] };
+      },
+      footer: function (page, pages) {
+        if (page === 1) return { margin: [PAGE.mx, 26, PAGE.mx, 0], text: ct.site + '   ·   ' + ct.email + '   ·   ' + ct.tel, fontSize: 7.5, color: C.silver };
+        return { margin: [PAGE.mx, 18, PAGE.mx, 0], columns: [
+          { width: '*', text: ct.site + '   ·   ' + ct.email + '   ·   ' + ct.tel, fontSize: 7, color: C.mid },
+          { width: 170, text: 'Proposta ' + cli.numero + ' · R' + pad(num(cli.revisao, 0)) + '      ' + page + ' / ' + pages, alignment: 'right', fontSize: 7, color: C.mid }
+        ] };
+      },
+      content: content
+    };
+  }
+
+  var FONTS = {
+    Poppins: { normal: 'Poppins-Regular.ttf', bold: 'Poppins-Medium.ttf', italics: 'Poppins-Regular.ttf', bolditalics: 'Poppins-Medium.ttf' },
+    PoppinsX: { normal: 'Poppins-Light.ttf', bold: 'Poppins-Bold.ttf', italics: 'Poppins-Light.ttf', bolditalics: 'Poppins-Bold.ttf' }
+  };
+
+  /* ---------- Envio por e-mail e registro no Notion ----------
+     Os textos e os dados do envio são montados aqui para a página e os testes usarem a mesma regra.
+     Nada daqui muda preço: só descreve a proposta já calculada. */
+  var RE_EMAIL = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+  function emailValido(s) { return RE_EMAIL.test(String(s == null ? '' : s).trim()); }
+  function emailDaEmpresa(s) { var e = String(s == null ? '' : s).trim().toLowerCase(), d = RULES.envio.dominio; return emailValido(e) && e.slice(-d.length) === d; }
+  function primeiroNome(nome) { return String(nome || '').trim().replace(/^(dr\.?a?|dra\.?|sr\.?a?|sra\.?)\s+/i, '').split(' ')[0]; }
+  function limpo(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function ponto(s) { return /[.!?]$/.test(s) ? s : s + '.'; }
+  function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function revisaoDe(st) { return Math.max(0, Math.round(num(st.cliente.revisao, 0))); }
+
+  /* E-mail que acompanha o PDF. Texto fixo, igual para todos os clientes: muda só o que vem dos campos da proposta. */
+  function mensagemEmail(st, r) {
+    var c = st.cliente, nome = limpo(c.nome) || 'Cliente', empresa = limpo(c.empresa), consultor = limpo(c.consultor), contato = limpo(c.contato);
+    var rev = revisaoDe(st), primeiro = primeiroNome(nome);
+    var assunto = 'Proposta da Ludo Group para ' + (empresa || nome) + (rev ? ' (revisão R' + pad(rev) + ')' : '');
+    var paragrafos = [
+      primeiro ? 'Olá, ' + primeiro + '.' : 'Olá.',
+      ponto('Segue em anexo a proposta ' + (rev ? 'revisada ' : '') + 'da Ludo Group' + (consultor ? ', preparada por ' + consultor : '') + (empresa ? ' para ' + empresa : '')),
+      'Ela é válida até ' + dataBR(r.validade) + '. Para aprovar ou tirar qualquer dúvida, é só responder a este e-mail.' +
+        (consultor ? ' ' + consultor + ' está em cópia e acompanha você nos próximos passos.' : '') + (contato ? ' ' + ponto('Contato direto: ' + contato) : '')
+    ];
+    var assinatura = ['Um abraço,', 'Equipe Ludo Group', RULES.contato.site + ' · ' + RULES.contato.tel];
+    var html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1b2536">' +
+      paragrafos.map(function (p) { return '<p style="margin:0 0 14px">' + escHtml(p) + '</p>'; }).join('') +
+      '<p style="margin:22px 0 0">' + escHtml(assinatura[0]) + '<br><b style="color:#00214d">' + escHtml(assinatura[1]) + '</b><br><span style="color:#5a6477;font-size:13px">' + escHtml(assinatura[2]) + '</span></p></div>';
+    return { assunto: assunto, texto: paragrafos.join('\n\n') + '\n\n' + assinatura.join('\n'), html: html };
+  }
+
+  /* Linha do banco "Propostas enviadas" no Notion, no formato da API do Notion (é o Make que grava).
+     properties: as colunas da etapa 1 do formulário, mais valores e status. children: o corpo da página, com o resumo e os serviços.
+     Campos vazios não são enviados. O status começa em "Em envio"; o Make troca para "Enviada" ou "Falha no envio". */
+  function isoData(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function nTexto(s) { return [{ type: 'text', text: { content: limpo(s).slice(0, 1900) } }]; }
+  function notionApi(st, r) {
+    var c = st.cliente, tot = r.tot, p = {};
+    var texto = function (k, v) { if (limpo(v)) p[k] = { rich_text: nTexto(v) }; };
+    p['Nome do cliente'] = { title: nTexto(limpo(c.nome) || 'Cliente') };
+    texto('Empresa', c.empresa);
+    texto('CPF ou CNPJ', limpo(c.doc) ? docFormatado(c.doc) : '');
+    if (limpo(c.email)) p['E-mail'] = { email: limpo(c.email) };
+    if (limpo(c.telefone)) p['Telefone'] = { phone_number: limpo(c.telefone) };
+    if (RULES.formas.indexOf(st.pag.forma) >= 0) p['Forma de pagamento da implementação'] = { select: { name: st.pag.forma } };
+    if (RULES.parcelas[st.pag.parcelas] != null) p['Parcelamento da implementação'] = { select: { name: st.pag.parcelas } };
+    texto('Consultor responsável', c.consultor);
+    if (limpo(c.consultorEmail)) p['E-mail do consultor'] = { email: limpo(c.consultorEmail) };
+    texto('Contato do consultor', c.contato);
+    p['Data da proposta'] = { date: { start: isoData(r.data) } };
+    p['Validade (dias)'] = { number: Math.max(1, Math.round(num(c.validadeDias, RULES.validadeDias))) };
+    p['Válida até'] = { date: { start: isoData(r.validade) } };
+    p['Revisão'] = { number: revisaoDe(st) };
+    texto('Nome do arquivo', r.arquivo);
+    var numero = limpo(c.numero) ? limpo(c.numero) + ' · R' + pad(revisaoDe(st)) : '';
+    texto('Nº da proposta', numero);
+    p['Implementação'] = { number: tot.setupFinal };
+    p['Mensalidade'] = { number: tot.mensal };
+    texto('Empresas do projeto', r.bus.map(function (b) { return b.name; }).join(', '));
+    p['Status do envio'] = { select: { name: 'Em envio' } };
+
+    var bloco = function (tipo, txt) { var o = { object: 'block', type: tipo }; o[tipo] = { rich_text: nTexto(txt) }; return o; };
+    var h = function (t) { return bloco('heading_2', t); }, li = function (t) { return bloco('bulleted_list_item', t); };
+    var cel = function (t) { return [{ type: 'text', text: { content: limpo(t).slice(0, 1900) } }]; };
+    var linhaTab = function (cs) { return { object: 'block', type: 'table_row', table_row: { cells: cs.map(cel) } }; };
+    var valor = function (v) { return v ? brl(v) : '–'; };
+    var frase = limpo(pagamentoFrase(st, tot));
+    var filhos = [h('Resumo'),
+      li('Proposta ' + (numero ? 'nº ' + numero + ', ' : '') + 'de ' + dataBR(r.data) + ', válida até ' + dataBR(r.validade)),
+      li('Implementação: ' + (tot.renovacao ? 'isenta (renovação de contrato)' : brl(tot.setupFinal) + (frase ? ' (' + frase + ')' : ''))),
+      li('Mensalidade: ' + brl(tot.mensal)),
+      h('Soluções da proposta')];
+    var linhas = [linhaTab(['Empresa', 'Serviço', 'Implementação', 'Mensalidade'])];
+    r.bus.forEach(function (b) {
+      b.lines.forEach(function (l) {
+        var semValor = !l.setup && !l.mensal, extra = l.mensalText || '';
+        var mensal = l.mensal ? brl(l.mensal) + (extra ? (/^\+/.test(extra) ? ' ' : ' · ') + extra : '') : extra;
+        linhas.push(linhaTab([b.name, l.label, semValor && l.rotulo ? l.rotulo : valor(l.setup), mensal || '–']));
+      });
+    });
+    /* O Notion aceita até 100 blocos por lista: uma proposta com tudo marcado cabe (72 produtos + 11 A&D + 4 outros + cabeçalho = 88). */
+    filhos.push({ object: 'block', type: 'table', table: { table_width: 4, has_column_header: true, has_row_header: false, children: linhas.slice(0, 100) } });
+    if (r.variaveis.length) {
+      filhos.push(h('Honorários variáveis'));
+      r.variaveis.forEach(function (v) { filhos.push(li(v.label + ': ' + v.texto)); });
+    }
+    filhos.push(h('Envio'), li('De: ' + RULES.envio.remetente), li('Para: ' + limpo(c.email)), li('Em cópia: ' + limpo(c.consultorEmail)), li('Anexo do e-mail: ' + r.arquivo));
+    return { properties: p, children: filhos };
+  }
+
+  /* Pedido que a página manda ao cenário do Make (campos de formulário, todos texto). O Make confere o código e o domínio do consultor,
+     grava a linha no Notion com notionProps e notionFilhos, envia o e-mail com o PDF e responde { ok, erro?, url? }. */
+  /* ts: hora do pedido (segundos). O Make recusa pedidos antigos, para que um pedido parado na fila nunca vire um e-mail atrasado.
+     pdfTam: tamanho do PDF em base64, para o Make conferir que o anexo chegou inteiro. */
+  function pedidoEnvio(st, r, pdfBase64, codigo, agora) {
+    var msg = mensagemEmail(st, r), n = notionApi(st, r);
+    return {
+      v: '1', codigo: limpo(codigo), ts: String(Math.floor((agora == null ? Date.now() : agora) / 1000)),
+      para: limpo(st.cliente.email), cc: limpo(st.cliente.consultorEmail).toLowerCase(),
+      assunto: msg.assunto, html: msg.html, arquivo: r.arquivo,
+      notionProps: JSON.stringify(n.properties), notionFilhos: JSON.stringify(n.children),
+      pdfTam: String(String(pdfBase64 || '').length), pdf: pdfBase64
+    };
+  }
+
+  /* Passagem da proposta do Claude para a versão web: o rascunho vai no endereço, depois do "#" (essa parte não é enviada a nenhum servidor). */
+  function b64url(txt) {
+    var bin = unescape(encodeURIComponent(txt));
+    return (typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function deB64url(s) {
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var bin = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary');
+    return decodeURIComponent(escape(bin));
+  }
+  function estadoParaLink(st, enviar) { return RULES.envio.web + '#p=' + b64url(JSON.stringify(st)) + (enviar ? '&enviar=1' : ''); }
+  /* Lê o rascunho que veio no endereço. Devolve null quando não há ou quando não é um rascunho válido. */
+  function estadoDoLink(hash) {
+    var m = /[#&]p=([A-Za-z0-9_-]+)/.exec(String(hash || ''));
+    if (!m) return null;
+    try {
+      var o = JSON.parse(deB64url(m[1]));
+      if (!o || typeof o !== 'object' || Array.isArray(o) || !o.cliente || typeof o.cliente !== 'object') return null;
+      return { estado: o, enviar: /[#&]enviar=1(&|$)/.test(String(hash)) };
+    } catch (e) { return null; }
+  }
+
+  root.LudoCore = { RULES: RULES, CATALOG: CATALOG, FONTS: FONTS, defaultState: defaultState, compute: compute, buildDoc: buildDoc, eachItem: eachItem, brl: brl, brl0: brl0, pct: pct, pctAuto: pctAuto, dataBR: dataBR, multiFat: multiFat, contarItens: contarItens, docTipo: docTipo, docFormatado: docFormatado, docValido: docValido, telFormatado: telFormatado, logoSvg: logoSvg, naoSelecionados: naoSelecionados, pagamentoFrase: pagamentoFrase, temRating: temRating, ratingAtual: ratingAtual, emailValido: emailValido, emailDaEmpresa: emailDaEmpresa, primeiroNome: primeiroNome, mensagemEmail: mensagemEmail, notionApi: notionApi, pedidoEnvio: pedidoEnvio, estadoParaLink: estadoParaLink, estadoDoLink: estadoDoLink, outrosValidos: outrosValidos, percentual: percentual };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ============================================================
+   INTERFACE — formulário, prévia com zoom, download do PDF e envio da proposta.
+   ============================================================ */
+(function () {
+  'use strict';
+  var L = window.LudoCore;
+  var KEY = 'ludo-propostas-rascunho-v3', KEY_ANTERIOR = 'ludo-propostas-rascunho-v2';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var state, result, timer = null, gen = 0, des = 0, lastBuf = null, lastSig = '', toastTimer = null, novaArmada = null, zoom = 1, zoomTimer = null;
+
+  /* ---------- Estado ---------- */
+  function exemplo() {
+    var s = L.defaultState();
+    s.exemplo = true;
+    s.cliente.nome = 'Cliente Exemplo';
+    s.cliente.empresa = 'Clínica Exemplo Ltda.';
+    s.cliente.email = 'cliente@example.com';
+    s.cliente.telefone = '(11) 90000-0000';
+    s.cliente.consultor = 'Nome do Consultor';
+    s.diagnostico = ['Sem orçamento mensal e anual definido para a família.', 'Reserva de emergência abaixo de 6 meses de gastos.', 'Carga tributária da PJ sem simulação de regime nos últimos anos.', 'Carteira de investimentos sem consolidação nem acompanhamento de indicadores.'].join('\n');
+    s.bases.renda = 35000;
+    s.ad.people = true;
+    ['people.concierge', 'people.organizacao', 'people.planejamento', 'wealth.onshore', 'at.fiscal', 'at.contabil', 'at.integracao'].forEach(function (i) { s.sel[i] = true; });
+    s.base['wealth.onshore'] = 1500000;
+    return s;
+  }
+  /* Junta dados guardados (rascunho ou proposta recebida pelo link) ao estado em branco. Só entram os campos que a plataforma conhece;
+     os preços nunca vêm de fora: são sempre recalculados pela tabela atual. */
+  function fundir(salvo) {
+    var base = L.defaultState();
+    Object.keys(base).forEach(function (k) {
+      if (salvo[k] == null) return;
+      if (Array.isArray(base[k])) base[k] = Array.isArray(salvo[k]) ? salvo[k] : base[k];
+      else if (typeof base[k] === 'object') { if (typeof salvo[k] === 'object') Object.assign(base[k], salvo[k]); }
+      else base[k] = salvo[k];
+    });
+    base.outros = base.outros.filter(function (o) { return o && typeof o === 'object'; }).slice(0, L.RULES.maxOutros);
+    base.exemplo = !!salvo.exemplo;
+    return base;
+  }
+  function carregar() {
+    try {
+      /* Rascunhos da versão anterior continuam valendo: guardam só os dados digitados. */
+      var raw = window.localStorage.getItem(KEY) || window.localStorage.getItem(KEY_ANTERIOR);
+      if (!raw) return exemplo();
+      return fundir(JSON.parse(raw));
+    } catch (e) { return exemplo(); }
+  }
+  function salvar() { try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sem armazenamento: segue sem rascunho */ } }
+
+  /* ---------- Utilidades de DOM ---------- */
+  function el(tag, attrs) {
+    var e = document.createElement(tag), i, k;
+    for (k in (attrs || {})) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (i = 2; i < arguments.length; i++) { var kid = arguments[i]; if (kid != null) e.append(kid); }
+    return e;
+  }
+  function slug(id) { return id.replace(/[^a-z0-9]+/gi, '-'); }
+  function parseMoney(s) {
+    s = String(s == null ? '' : s).replace(/[^\d,.]/g, '');
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
+  var fmtNum = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+  function moneyField(id, attrs, rotulo) {
+    var input = el('input', Object.assign({ type: 'text', inputmode: 'decimal', id: id, 'data-kind': 'money', 'aria-label': rotulo }, attrs));
+    return el('span', { class: 'money' }, el('span', { text: 'R$', 'aria-hidden': 'true' }), input);
+  }
+  function toast(msg) {
+    var t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 6000);
+  }
+  /* Botões do topo têm dois rótulos: o completo e um curto, usado em telas estreitas. */
+  function rotular(btn, longo, curto) { btn.replaceChildren(el('span', { class: 'l', text: longo }), el('span', { class: 'c', text: curto || longo })); }
+  function lista(itens) { return itens.join(', ').replace(/, ([^,]*)$/, ' e $1'); }
+  function limpa(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+
+  /* ---------- Montagem do formulário ---------- */
+  function ratingSelect(key, id) {
+    var sel = el('select', { id: id, 'data-map': 'rating', 'data-key': key, 'data-kind': 'text', title: 'Rating do produto. Uso interno: não aparece na proposta.' });
+    Object.keys(L.RULES.rating).forEach(function (k) { sel.append(el('option', { value: k, text: k + ' (×' + L.RULES.rating[k].toFixed(1).replace('.', ',') + ')' })); });
+    return sel;
+  }
+  function montar() {
+    $('#versao').textContent = L.RULES.versao;
+    /* Logo vetorial: o mesmo desenho usado no PDF. */
+    try { $('#marca').append(document.importNode(new DOMParser().parseFromString(L.logoSvg('currentColor'), 'image/svg+xml').documentElement, true)); } catch (e) { $('#marca').textContent = 'Ludo'; }
+    L.RULES.formas.forEach(function (k) { $('#pg-forma').append(el('option', { value: k, text: k })); });
+
+    var host = $('#bus');
+    L.CATALOG.forEach(function (bu) {
+      var det = el('details', { class: 'bu', 'data-bu': bu.id });
+      det.append(el('summary', null,
+        el('span', { class: 'roman', text: bu.roman }),
+        el('span', { class: 'bu-t' }, el('span', { class: 'bu-name', text: bu.name }), el('span', { class: 'bu-sub', text: bu.sub })),
+        el('span', { class: 'bu-sum', 'data-bu-sum': bu.id })));
+      var body = el('div', { class: 'bu-body' });
+
+      if ((bu.bases || []).length || (bu.opts || []).length) {
+        var opts = el('div', { class: 'bu-opts' });
+        (bu.bases || []).forEach(function (b) {
+          var id = 'base-' + bu.id + '-' + b.key;
+          opts.append(el('div', { class: 'f' }, el('label', { for: id, text: b.label }), moneyField(id, { 'data-path': 'bases.' + b.key }, b.label)));
+        });
+        (bu.opts || []).forEach(function (o) {
+          var id = 'opt-' + o.key;
+          var sel = el('select', { id: id, 'data-path': 'opt.' + o.key, 'data-kind': 'text' });
+          o.options.forEach(function (p) { sel.append(el('option', { value: p[0], text: p[1] })); });
+          opts.append(el('div', { class: 'f' }, el('label', { for: id, text: o.label }), sel));
+        });
+        body.append(opts);
+      }
+
+      /* Nem toda frente tem linha de A&D (na V1780, a XII tem a Consultoria no lugar). */
+      if (bu.ad) {
+        var adId = 'ad-' + bu.id;
+        body.append(el('div', { class: 'item', 'data-ad-row': bu.id },
+          el('label', { class: 'lab', for: adId }, el('input', { type: 'checkbox', id: adId, 'data-map': 'ad', 'data-key': bu.id, 'data-kind': 'bool' }), el('span', { text: 'A&D (Análise & Diagnóstico)' })),
+          el('span', { class: 'price', 'data-ad-price': bu.id }),
+          el('span', { class: 'note', text: bu.ad })));
+      }
+
+      bu.groups.forEach(function (g) {
+        if (g.title) body.append(el('div', { class: 'grp' }, el('span', { text: g.title })));
+        g.items.forEach(function (it) {
+          var id = 'sel-' + slug(it.id);
+          var row = el('div', { class: 'item', 'data-item': it.id },
+            el('label', { class: 'lab', for: id }, el('input', { type: 'checkbox', id: id, 'data-map': 'sel', 'data-key': it.id, 'data-kind': 'bool' }), el('span', { text: it.label })),
+            el('span', { class: 'price', 'data-price': it.id }));
+          /* Todo produto tem um resumo logo abaixo do nome, para ajudar quem monta a proposta a escolher e a explicar. */
+          var resumo = it.note || it.resumo || it.guia;
+          if (resumo) row.append(el('span', { class: 'note', text: resumo }));
+          /* Instrução para quem preenche: fica só no formulário, não vai para a proposta. */
+          if (it.dica) row.append(el('span', { class: 'note dica', text: it.dica }));
+          /* Campos do produto, sempre nesta ordem e um abaixo do outro: primeiro o rating, depois o valor ou a quantidade. */
+          var campos = [];
+          if (L.temRating(it)) {
+            var rid = 'rt-' + slug(it.id);
+            campos.push([el('label', { for: rid, text: 'Rating' }), ratingSelect(it.id, rid)]);
+          }
+          if (it.base) {
+            var bid = 'bs-' + slug(it.id);
+            campos.push([el('label', { for: bid, text: it.base.label }), moneyField(bid, { 'data-map': 'base', 'data-key': it.id }, it.base.label)]);
+          }
+          if (it.qty) {
+            var qid = 'qt-' + slug(it.id);
+            campos.push([el('label', { for: qid, text: it.qty.unit ? 'Quantidade (' + it.qty.unit + ')' : 'Quantidade' }), el('input', { type: 'number', id: qid, min: '0', step: '1', 'data-map': 'qty', 'data-key': it.id, 'data-kind': 'num' })]);
+          }
+          var ajuda = '';
+          if (it.calc && it.calc.type === 'consult') {
+            /* Produto "Sob consulta": o valor combinado pode ser informado. Em branco, a proposta continua com "Sob consulta". */
+            var ms = 'ms-' + slug(it.id), mm = 'mm-' + slug(it.id);
+            campos.push([el('label', { for: ms, text: 'Implementação' }), moneyField(ms, { 'data-map': 'manualSetup', 'data-key': it.id, 'data-vazio': '1', placeholder: 'Sob consulta' }, 'Implementação de ' + it.label)]);
+            campos.push([el('label', { for: mm, text: 'Mensalidade' }), moneyField(mm, { 'data-map': 'manualMensal', 'data-key': it.id, 'data-vazio': '1', placeholder: 'Sob consulta' }, 'Mensalidade de ' + it.label)]);
+            ajuda = 'Em branco, a proposta mostra "Sob consulta". O valor digitado entra como está, sem rating e sem descontos.';
+          }
+          if (it.pctCampo) {
+            var pid = 'pc-' + slug(it.id);
+            campos.push([el('label', { for: pid, text: it.pctCampo.label }), el('input', { type: 'text', inputmode: 'decimal', class: 'pct', id: pid, 'data-path': 'opt.' + it.pctCampo.key, 'data-kind': 'text', placeholder: 'Sob consulta', maxlength: '6' })]);
+            ajuda = 'Em branco, a proposta mostra "Sob consulta".';
+          }
+          if (campos.length) {
+            var extra = el('div', { class: 'extra' });
+            campos.forEach(function (c) { extra.append(c[0], c[1]); });
+            if (ajuda) extra.append(el('small', { class: 'extra-hint', text: ajuda }));
+            row.append(extra);
+          }
+          body.append(row);
+        });
+      });
+      /* Campo livre de outros serviços (linhas 815 a 819 da planilha): as linhas são montadas em montarOutros(). */
+      if (bu.outros) {
+        body.append(el('div', { class: 'grp' }, el('span', { text: 'Outros serviços' })),
+          el('p', { class: 'outros-hint', text: 'Campo livre para serviços fora da tabela, até ' + L.RULES.maxOutros + '. Preencha o nome do produto, a descrição e os valores. Os valores entram na proposta como digitados, sem rating e sem descontos. Cada serviço com nome conta como um item no desconto por quantidade.' }),
+          el('div', { id: 'outros' }),
+          el('button', { type: 'button', class: 'btn small', id: 'btn-outro', text: 'Adicionar serviço' }));
+      }
+      det.append(body);
+      host.append(det);
+    });
+  }
+
+  /* ---------- Outros serviços (campo livre da frente XII) ---------- */
+  function dinheiroCampo(v) { v = typeof v === 'number' ? v : parseMoney(v); return v > 0 ? fmtNum.format(v) : ''; }
+  function montarOutros() {
+    var host = $('#outros'); if (!host) return;
+    if (!Array.isArray(state.outros)) state.outros = [];
+    var linhas = state.outros.map(function (o, i) {
+      var n = i + 1, p = 'ou-' + n + '-';
+      var nome = el('input', { type: 'text', id: p + 'nome', maxlength: '90', 'data-outro-campo': 'nome', placeholder: 'Como aparece na proposta' });
+      var desc = el('textarea', { id: p + 'desc', rows: '2', maxlength: '320', 'data-outro-campo': 'desc', placeholder: 'O que está incluído. Aparece abaixo do nome.' });
+      var su = el('input', { type: 'text', inputmode: 'decimal', id: p + 'setup', 'data-outro-campo': 'setup', placeholder: '0,00' });
+      var me = el('input', { type: 'text', inputmode: 'decimal', id: p + 'mensal', 'data-outro-campo': 'mensal', placeholder: '0,00' });
+      nome.value = o.nome == null ? '' : o.nome; desc.value = o.desc == null ? '' : o.desc;
+      su.value = dinheiroCampo(o.setup); me.value = dinheiroCampo(o.mensal);
+      return el('div', { class: 'outro', 'data-outro': String(i), role: 'group', 'aria-label': 'Serviço ' + n },
+        el('div', { class: 'f' }, el('label', { for: p + 'nome', text: 'Serviço ' + n + ': nome do produto' }), nome),
+        el('div', { class: 'f' }, el('label', { for: p + 'desc', text: 'Descrição do produto' }), desc),
+        el('div', { class: 'outro-v' },
+          el('div', { class: 'f' }, el('label', { for: p + 'setup', text: 'Implementação' }), el('span', { class: 'money' }, el('span', { text: 'R$', 'aria-hidden': 'true' }), su)),
+          el('div', { class: 'f' }, el('label', { for: p + 'mensal', text: 'Mensalidade' }), el('span', { class: 'money' }, el('span', { text: 'R$', 'aria-hidden': 'true' }), me)),
+          el('button', { type: 'button', class: 'btn small', 'data-outro-remover': String(i), 'aria-label': 'Remover o serviço ' + n, text: 'Remover' })));
+    });
+    host.replaceChildren.apply(host, linhas);
+    $('#btn-outro').disabled = state.outros.length >= L.RULES.maxOutros;
+  }
+
+  /* ---------- Estado -> campos ---------- */
+  function valorDe(input) {
+    var d = input.dataset;
+    if (d.map) {
+      var v = state[d.map][d.key];
+      if (v == null && d.map === 'base') v = itemDef(d.key, 'base');
+      if (v == null && d.map === 'qty') v = itemDef(d.key, 'qty');
+      if (d.map === 'rating') v = L.ratingAtual(d.key, state);   /* rating do produto; em rascunhos antigos, o do grupo */
+      return v;
+    }
+    var p = d.path.split('.');
+    return p.length > 1 ? state[p[0]][p[1]] : state[p[0]];
+  }
+  var defs = {};
+  function itemDef(id, tipo) { var it = defs[id]; return it && it[tipo] ? it[tipo].def : undefined; }
+  function sincronizar(forcar) {
+    $$('#form [data-kind]').forEach(function (input) {
+      if (!forcar && input === document.activeElement) return;
+      var kind = input.dataset.kind, v = valorDe(input);
+      if (kind === 'bool') input.checked = !!v;
+      else if (kind === 'radio') input.checked = String(v) === input.value;
+      else if (kind === 'money') input.value = v == null || (input.dataset.vazio && !v) ? '' : fmtNum.format(v);
+      else if (kind === 'lines') input.value = (v || []).join('\n');
+      else input.value = v == null ? '' : v;
+    });
+  }
+  function aplicar(input) {
+    var d = input.dataset, kind = d.kind, v;
+    if (kind === 'bool') v = input.checked;
+    else if (kind === 'radio') { if (!input.checked) return; v = input.value; }
+    else if (kind === 'money') v = parseMoney(input.value);
+    else if (kind === 'int') v = Math.round(Number(input.value) || 0);
+    else if (kind === 'num') v = Math.max(0, Number(input.value) || 0);
+    else if (kind === 'lines') v = input.value.split('\n');
+    else v = input.value;
+    if (kind === 'int' && input.type === 'number' && input.min !== '' && input.max !== '') v = Math.max(Number(input.min), Math.min(Number(input.max), v));
+    if (d.map) state[d.map][d.key] = v;
+    else { var p = d.path.split('.'); if (p.length > 1) state[p[0]][p[1]] = v; else state[p[0]] = v; }
+  }
+
+  /* ---------- Cálculo -> tela ---------- */
+  function precoTxt(r, it) {
+    var out = [];
+    if (r.rotulo != null && !r.setup && !r.mensal) { out.push(el('b', { text: r.rotulo || 'Conforme contrato' })); return out; }
+    out.push(el('b', { text: r.setup ? L.brl(r.setup) : (r.mensal ? '' : L.brl(0)) }));
+    if (r.mensal) out.push(el('span', { text: L.brl(r.mensal) + '/mês' }));
+    if (it && it.mensalText) out.push(el('span', { text: it.mensalText }));
+    return out;
+  }
+  /* Diminui a letra do valor até ele caber no bloco do resumo (os blocos ficam estreitos acima do formulário). */
+  function caber(n) {
+    n.style.fontSize = '';
+    var tam = parseFloat(window.getComputedStyle(n).fontSize) || 20;
+    while (n.scrollWidth > n.clientWidth + 0.5 && tam > 11) { tam -= 0.5; n.style.fontSize = tam + 'px'; }
+  }
+  function caberTotais() { ['#t-setup', '#t-mensal', '#t-ano'].forEach(function (q) { caber($(q)); }); }
+  function atualizar(opcoes) {
+    result = L.compute(state);
+    var r = result, tot = r.tot;
+    $$('[data-price]').forEach(function (n) {
+      var id = n.dataset.price; n.replaceChildren.apply(n, precoTxt(r.items[id], defs[id]));
+      n.parentNode.classList.toggle('on', !!state.sel[id]);
+    });
+    L.CATALOG.forEach(function (bu) {
+      var adPrice = document.querySelector('[data-ad-price="' + bu.id + '"]');
+      if (adPrice) {
+        adPrice.replaceChildren(el('b', { text: L.brl(L.RULES.adSetup * (1 - r.cb)) }));
+        adPrice.parentNode.classList.toggle('on', !!state.ad[bu.id]);
+      }
+      var b = r.bus.filter(function (x) { return x.id === bu.id; })[0];
+      var sum = document.querySelector('[data-bu-sum="' + bu.id + '"]');
+      var det = document.querySelector('details[data-bu="' + bu.id + '"]');
+      det.classList.toggle('has', !!b);
+      if (!b) sum.textContent = 'Não incluída';
+      else sum.textContent = (b.count === 1 ? '1 item' : b.count + ' itens') + ' · ' + (b.setup || b.mensal ? [b.setup ? L.brl(b.setup) : '', b.mensal ? L.brl(b.mensal) + '/mês' : ''].filter(Boolean).join(' + ') : (b.rotulo || L.brl(0)));
+    });
+    $('#c-itens').textContent = String(r.itens);
+    $('#c-qtd').textContent = L.pctAuto(r.descQtd);
+    avisos();
+    $('#t-setup').textContent = tot.renovacao ? 'Isenta' : L.brl(tot.setupFinal);
+    var frase = L.pagamentoFrase(state, tot);
+    $('#t-setup-s').textContent = frase.trim() ? frase : ' ';
+    $('#t-mensal').textContent = L.brl(tot.mensal);
+    $('#t-ano').textContent = L.brl(tot.ano1);
+    caberTotais();
+    $('#arquivo').textContent = r.arquivo;
+    $('#aviso-exemplo').hidden = !state.exemplo;
+    if (!opcoes || !opcoes.semSalvar) salvar();
+    agendar();
+  }
+
+  /* Avisos de preenchimento (não bloqueiam o PDF). */
+  function avisos() {
+    var doc = String(state.cliente.doc || '').trim(), dh = $('#doc-hint'), di = $('#cli-doc'), msg = '';
+    if (doc) {
+      if (!L.docTipo(doc)) msg = 'Informe os 11 dígitos do CPF ou os 14 caracteres do CNPJ.';
+      else if (!L.docValido(doc)) msg = 'Confira o ' + L.docTipo(doc) + ': os dígitos verificadores não conferem.';
+    }
+    dh.textContent = msg; dh.hidden = !msg; if (msg) di.setAttribute('aria-invalid', 'true'); else di.removeAttribute('aria-invalid');
+    [['#cli-email', '#email-hint', state.cliente.email, false], ['#cli-cemail', '#cemail-hint', state.cliente.consultorEmail, true]].forEach(function (t) {
+      var em = String(t[2] || '').trim(), eh = $(t[1]), ei = $(t[0]);
+      var emMsg = !em ? '' : (!L.emailValido(em) ? 'Confira o e-mail: o formato parece incompleto.' : (t[3] && !L.emailDaEmpresa(em) ? 'Para o envio, use o e-mail da empresa, com final ' + L.RULES.envio.dominio + '.' : ''));
+      eh.textContent = emMsg; eh.hidden = !emMsg; if (emMsg) ei.setAttribute('aria-invalid', 'true'); else ei.removeAttribute('aria-invalid');
+    });
+  }
+
+  /* ---------- Prévia em PDF ---------- */
+  function libsOk() { return !!(window.pdfMake && window.pdfjsLib && window.LUDO_FONTS); }
+  function status(t) { $('#status').textContent = t; }
+  function agendar() {
+    clearTimeout(timer);
+    if (!libsOk()) return;
+    status('Atualizando a prévia');
+    timer = setTimeout(gerar, 500);
+  }
+  function gerarBuffer() {
+    return new Promise(function (ok, erro) {
+      try {
+        var dd = L.buildDoc(state, result);
+        window.pdfMake.createPdf(dd, null, L.FONTS, window.LUDO_FONTS).getBuffer(function (buf) { ok(new Uint8Array(buf)); });
+      } catch (e) { erro(e); }
+    });
+  }
+  function gerar() {
+    var tok = ++gen, sig = JSON.stringify(state);
+    return gerarBuffer().then(function (buf) {
+      if (tok !== gen) return;
+      lastBuf = buf; lastSig = sig;
+      return desenhar(buf);
+    }).catch(function (e) {
+      if (tok !== gen) return;
+      status('Não foi possível gerar a prévia');
+      if (window.console) console.error(e);
+    });
+  }
+  /* O PDF da proposta como está agora no formulário: o da prévia, se ainda vale, ou um novo. */
+  function pdfAtual() {
+    if (lastBuf && lastSig === JSON.stringify(state)) return Promise.resolve(lastBuf);
+    return gerarBuffer();
+  }
+  /* Largura da página a 100%: a que cabe na área da prévia, até 720 px. */
+  function larguraBase() { return Math.max(280, Math.min($('#pages').clientWidth - 40, 720)); }
+  function desenhar(buf) {
+    var meu = ++des, host = $('#pages');
+    var largura = larguraBase(), alvo = Math.round(largura * zoom);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* Resolução do desenho: acompanha o zoom, com teto para não estourar a memória em telas pequenas. */
+    var px = Math.min(alvo * dpr, 2400, largura * 4);
+    return window.pdfjsLib.getDocument({ data: buf.slice(0), isEvalSupported: false, disableFontFace: true, useSystemFonts: false }).promise.then(function (pdf) {
+      var canvases = [];
+      var seq = Promise.resolve();
+      for (var i = 1; i <= pdf.numPages; i++) (function (n) {
+        seq = seq.then(function () { return pdf.getPage(n); }).then(function (page) {
+          var vp = page.getViewport({ scale: px / page.getViewport({ scale: 1 }).width });
+          var c = el('canvas', { class: 'page', role: 'img', 'aria-label': 'Página ' + n + ' da proposta' });
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          if (zoom !== 1) { c.style.width = alvo + 'px'; c.style.maxWidth = 'none'; }
+          canvases.push(c);
+          return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        });
+      })(i);
+      return seq.then(function () {
+        if (meu !== des) return;
+        host.replaceChildren.apply(host, canvases);
+        status(pdf.numPages + (pdf.numPages === 1 ? ' página' : ' páginas') + ' · prévia atualizada');
+      });
+    });
+  }
+
+  /* ---------- Zoom da prévia ---------- */
+  var ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+  function zoomMostrar() {
+    $('#zm-valor').textContent = Math.round(zoom * 100) + '%';
+    $('#zm-menos').disabled = zoom <= ZOOMS[0]; $('#zm-mais').disabled = zoom >= ZOOMS[ZOOMS.length - 1];
+  }
+  function zoomAplicar(novo) {
+    if (novo === zoom) return;
+    var host = $('#pages'), fy = host.scrollHeight ? host.scrollTop / host.scrollHeight : 0;
+    zoom = novo; zoomMostrar();
+    /* Efeito imediato nas páginas já desenhadas; logo depois elas são redesenhadas na resolução do novo zoom. */
+    var w = Math.round(larguraBase() * zoom);
+    $$('#pages canvas.page').forEach(function (c) { c.style.width = zoom === 1 ? '' : w + 'px'; c.style.maxWidth = zoom === 1 ? '' : 'none'; });
+    host.scrollTop = fy * host.scrollHeight;
+    clearTimeout(zoomTimer); zoomTimer = setTimeout(function () { if (lastBuf && libsOk()) desenhar(lastBuf); }, 200);
+  }
+  function zoomPasso(d) {
+    var i = ZOOMS.indexOf(zoom); if (i < 0) i = ZOOMS.indexOf(1);
+    zoomAplicar(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + d))]);
+  }
+
+  /* ---------- Download ---------- */
+  /* Confere o mínimo para gerar a proposta. Para o envio por e-mail, confere também os dois e-mails. */
+  function validar(paraEnvio) {
+    var erros = [], primeiro = null;
+    var marca = function (seletor, ok, texto) {
+      var n = $(seletor); n.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (!ok) { erros.push(texto); primeiro = primeiro || n; }
+    };
+    marca('#cli-nome', !!String(state.cliente.nome || '').trim(), 'o nome do cliente');
+    if (paraEnvio) marca('#cli-email', L.emailValido(state.cliente.email), 'um e-mail válido do cliente');
+    marca('#cli-consultor', !!String(state.cliente.consultor || '').trim(), 'o consultor responsável');
+    if (paraEnvio) marca('#cli-cemail', L.emailDaEmpresa(state.cliente.consultorEmail), 'o e-mail do consultor com final ' + L.RULES.envio.dominio);
+    if (!result.bus.length) erros.push('ao menos uma solução');
+    if (primeiro) primeiro.focus();
+    return erros;
+  }
+  var dlPromise = null;
+  function obterDownloads() {
+    if (!dlPromise && window.claude && typeof window.claude.use === 'function') dlPromise = window.claude.use('downloads');
+    return dlPromise;
+  }
+  obterDownloads();
+  function baixar() {
+    if (state.exemplo) { toast('Este é o exemplo com dados fictícios. Clique em "Começar em branco" e preencha os dados do cliente.'); return; }
+    var erros = validar(false);
+    if (erros.length) { toast('Para gerar o PDF, informe ' + lista(erros) + '.'); return; }
+    if (!libsOk()) { toast('O gerador de PDF não carregou. Recarregue a página e tente de novo.'); return; }
+    var btn = $('#btn-pdf'); btn.disabled = true; rotular(btn, 'Gerando PDF', 'Gerando');
+    var nome = result.arquivo;
+    pdfAtual().then(function (buf) {
+      var blob = new Blob([buf], { type: 'application/pdf' });
+      var downloads = obterDownloads();
+      if (!downloads) {
+        /* Fora do Claude (arquivo aberto direto no navegador): download comum. */
+        var a = el('a', { href: URL.createObjectURL(blob), download: nome }); document.body.append(a); a.click(); a.remove();
+        return 'saved';
+      }
+      return downloads.then(function (dl) {
+        if (!dl) { toast('O download não está disponível nesta visualização. Abra a página no claude.ai para baixar o PDF.'); return null; }
+        return dl.save({ filename: nome, data: blob }).then(function () { return 'saved'; });
+      });
+    }).then(function (st) {
+      if (st === 'saved') toast('PDF gerado: ' + nome);
+    }).catch(function (e) {
+      if (e && e.code === 'declined') return;
+      toast(e && e.code === 'rate_limited' ? 'Já existe um pedido de download aberto. Responda a ele e tente de novo.' : 'Não foi possível salvar o PDF. Tente de novo em instantes.');
+    }).then(function () { btn.disabled = false; rotular(btn, 'Baixar PDF', 'PDF'); });
+  }
+
+  /* ---------- Envio da proposta ----------
+     Na versão web, a página manda o PDF e os dados para o servidor de envio (um cenário do Make), que confere o código da equipe,
+     registra a proposta no Notion, envia o e-mail da conta oficial com cópia para o consultor e responde o que aconteceu.
+     Funciona igual em qualquer computador ou celular: nada depende de contas conectadas no aparelho de quem envia.
+     Dentro do Claude a página não alcança o servidor de envio: lá o botão abre esta mesma proposta na versão web.
+     Nenhum pedido sai antes de o consultor conferir os dados e clicar em "Enviar agora". */
+  var ENV = L.RULES.envio, KEY_ENVIOS = 'ludo-propostas-envios-v1', KEY_COD = 'ludo-propostas-codigo-v1';
+  var ocupado = false, ctxEnvio = null;
+
+  function noClaude() { return !!(window.claude && typeof window.claude.use === 'function'); }
+  function soHttps(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }
+  function base64(u8) {
+    var s = '', i, n = 0x8000;
+    for (i = 0; i < u8.length; i += n) s += String.fromCharCode.apply(null, u8.subarray(i, i + n));
+    return window.btoa(s);
+  }
+  function doisDigitos(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* Código da equipe: pedido no primeiro envio e guardado neste aparelho. Quem confere o código é o servidor de envio. */
+  function lerCodigo() { try { return window.localStorage.getItem(KEY_COD) || ''; } catch (e) { return ''; } }
+  function guardarCodigo(c) { try { if (c) window.localStorage.setItem(KEY_COD, c); else window.localStorage.removeItem(KEY_COD); } catch (e) { /* sem armazenamento: o código é pedido de novo */ } }
+
+  /* Memória local (só neste navegador) do que já foi enviado, para avisar antes de um segundo envio da mesma proposta. */
+  function chaveEnvio(ctx) { return ctx.arquivo + '|' + ctx.para.toLowerCase(); }
+  function lerEnvios() { try { var m = JSON.parse(window.localStorage.getItem(KEY_ENVIOS) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
+  function envioAnterior(ctx) {
+    var d = new Date(lerEnvios()[chaveEnvio(ctx)] || '');
+    return isNaN(d) ? '' : L.dataBR(d) + ' às ' + doisDigitos(d.getHours()) + ':' + doisDigitos(d.getMinutes());
+  }
+  function guardarEnvio(ctx) {
+    try {
+      var m = lerEnvios(), ks;
+      m[chaveEnvio(ctx)] = ctx.enviadoEm.toISOString();
+      ks = Object.keys(m).sort(function (a, b) { return m[a] < m[b] ? -1 : 1; });
+      ks.slice(0, Math.max(0, ks.length - 60)).forEach(function (k) { delete m[k]; });
+      window.localStorage.setItem(KEY_ENVIOS, JSON.stringify(m));
+    } catch (e) { /* sem armazenamento: só não haverá o aviso de reenvio */ }
+  }
+
+  /* --- Janela do envio --- */
+  function dlg() { return $('#dlg-envio'); }
+  function dlgAberta() { return !!dlg().open; }
+  function dlgFechar() {
+    if (ocupado) return;
+    var d = dlg(); if (!d.open) return;
+    if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+    ctxEnvio = null;
+  }
+  function dlgMostrar(titulo, corpo, botoes) {
+    var d = dlg(), b = $('#dlg-b'), f = $('#dlg-f');
+    $('#toast').hidden = true;   /* um aviso antigo não fica aceso atrás da janela */
+    $('#dlg-t').textContent = titulo;
+    b.replaceChildren.apply(b, corpo.filter(Boolean)); f.replaceChildren.apply(f, botoes.filter(Boolean));
+    f.hidden = !f.childNodes.length;
+    if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+    var foco = f.querySelector('[data-foco]') || f.querySelector('button') || $('#dlg-t');
+    if (foco) foco.focus();
+  }
+  function par(texto, classe) { return el('p', { class: classe || 'dlg-p', text: texto, role: classe === 'dlg-warn' ? 'alert' : null }); }
+  function botao(texto, classe, acao, foco) {
+    var b = el('button', { type: 'button', class: 'btn ' + (classe || ''), text: texto, 'data-foco': !!foco });
+    b.addEventListener('click', acao);
+    return b;
+  }
+  /* Na versão web os links abrem em outra aba, para a proposta continuar aberta. No Claude, quem abre o link é o próprio Claude. */
+  function elo(url, texto, classe) { return soHttps(url) ? el('a', { href: url, rel: 'noopener noreferrer', target: noClaude() ? null : '_blank', class: classe || null, text: texto }) : null; }
+
+  function telaAtivacao() {
+    dlgMostrar('Envio automático em ativação', [
+      par('O envio pela conta ' + ENV.remetente + ', com registro automático no Notion, está na etapa final de ativação.'),
+      par('Enquanto isso, baixe o PDF e envie pelo e-mail ' + ENV.remetente + '.', 'dlg-note')
+    ], [botao('Baixar PDF', '', function () { dlgFechar(); baixar(); }), botao('Fechar', 'primary', dlgFechar, true)]);
+  }
+
+  /* Dentro do Claude: a proposta segue para a versão web pelo link (o rascunho vai depois do "#", parte do endereço que não é enviada a nenhum servidor). */
+  function telaAbrirWeb() {
+    dlgMostrar('Enviar pela versão web', [
+      par('O envio é feito pela versão web da plataforma, que funciona em qualquer computador ou celular. Ela envia o e-mail de ' + ENV.remetente + ', com cópia para o consultor, e registra a proposta no Notion.'),
+      el('p', { class: 'dlg-links' }, elo(L.estadoParaLink(state, true), 'Abrir esta proposta na versão web', 'btn primary')),
+      par('A proposta abre lá já preenchida, na conferência do envio. Nas próximas, dá para montar a proposta direto na versão web: ' + ENV.web.replace(/^https:\/\//, '').replace(/\/$/, '') + '.', 'dlg-note')
+    ], [botao('Fechar', '', dlgFechar, true)]);
+  }
+
+  function telaConferir(ctx, erroCodigo) {
+    var c = ctx.st.cliente, kb = Math.max(1, Math.round(ctx.buf.length / 1024));
+    var dados = el('dl', { class: 'kv' },
+      el('dt', { text: 'De' }), el('dd', null, ENV.remetente, el('small', { text: 'Conta oficial da Ludo Group.' })),
+      el('dt', { text: 'Para' }), el('dd', null, ctx.para, el('small', { text: limpa(c.nome) })),
+      el('dt', { text: 'Em cópia' }), el('dd', null, ctx.cc, el('small', { text: limpa(c.consultor) })),
+      el('dt', { text: 'Assunto' }), el('dd', { text: ctx.msg.assunto }),
+      el('dt', { text: 'Anexo' }), el('dd', { text: ctx.arquivo + ' · ' + kb + ' KB' }));
+    var guardado = erroCodigo ? '' : (ctx.codigo || lerCodigo());
+    /* Código guardado aparece oculto; ao digitar pela primeira vez (ou depois de um erro), aparece às claras para evitar engano. */
+    var cod = el('input', { type: guardado ? 'password' : 'text', id: 'dlg-cod', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '40', 'aria-describedby': 'dlg-cod-h', 'aria-invalid': erroCodigo ? 'true' : null });
+    cod.value = guardado;
+    cod.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); executar(ctx); } });
+    var corpo = [dados, el('pre', { class: 'msg', tabindex: '0', 'aria-label': 'Mensagem do e-mail', text: ctx.msg.texto }),
+      el('div', { class: 'f' }, el('label', { for: 'dlg-cod', text: 'Código da equipe' }), cod,
+        el('small', { id: 'dlg-cod-h', class: erroCodigo ? 'warn' : null, role: erroCodigo ? 'alert' : null, text: erroCodigo || (guardado ? 'Guardado neste aparelho.' : 'Pedido no primeiro envio de cada aparelho. Peça a quem coordena a equipe comercial.') })),
+      par('Ao enviar, a proposta é registrada no banco "' + ENV.notionNome + '" do Notion.', 'dlg-note')];
+    var antes = envioAnterior(ctx);
+    if (antes) corpo.push(par('Esta proposta já foi enviada para este e-mail em ' + antes + '. Enviar de novo manda outro e-mail ao cliente.', 'dlg-warn'));
+    dlgMostrar('Enviar proposta', corpo, [botao('Cancelar', '', dlgFechar, !!guardado), botao('Enviar agora', 'primary', function () { executar(ctx); })]);
+    if (!guardado) cod.focus();
+  }
+
+  function enviar() {
+    if (ocupado) return;
+    if (!ENV.ativo) { telaAtivacao(); return; }
+    if (state.exemplo) { toast('Este é o exemplo com dados fictícios. Clique em "Começar em branco" e preencha os dados do cliente.'); return; }
+    var erros = validar(true);
+    if (erros.length) { toast('Para enviar a proposta, informe ' + lista(erros) + '.'); return; }
+    if (noClaude()) { telaAbrirWeb(); return; }
+    if (!libsOk()) { toast('O gerador de PDF não carregou. Recarregue a página e tente de novo.'); return; }
+    if (typeof window.fetch !== 'function' || typeof window.URLSearchParams !== 'function') { toast('Este navegador não permite o envio automático. Baixe o PDF e envie pelo e-mail ' + ENV.remetente + '.'); return; }
+    /* Retrato da proposta no momento do clique: é ele que vai para o e-mail e para o Notion. */
+    var ctx = ctxEnvio = { st: JSON.parse(JSON.stringify(state)), r: result, arquivo: result.arquivo };
+    ctx.para = limpa(ctx.st.cliente.email); ctx.cc = limpa(ctx.st.cliente.consultorEmail).toLowerCase();
+    ctx.msg = L.mensagemEmail(ctx.st, ctx.r);
+    var vale = function () { return ctxEnvio === ctx && dlgAberta(); };
+    dlgMostrar('Enviar proposta', [par('Preparando o PDF da proposta.', 'dlg-note')], [botao('Cancelar', '', dlgFechar, true)]);
+    pdfAtual().then(function (buf) {
+      if (!vale()) return;
+      ctx.buf = buf;
+      telaConferir(ctx);
+    }).catch(function (e) {
+      if (window.console) console.error(e);
+      if (vale()) dlgMostrar('Enviar proposta', [par('Não foi possível gerar o PDF da proposta. Feche e tente de novo.', 'dlg-warn')], [botao('Fechar', '', dlgFechar, true)]);
+    });
+  }
+
+  function executar(ctx) {
+    if (ocupado || ctxEnvio !== ctx) return;
+    var campo = $('#dlg-cod'), codigo = limpa(campo ? campo.value : ctx.codigo).toUpperCase();
+    if (!codigo) { telaConferir(ctx, 'Digite o código da equipe para enviar.'); return; }
+    ctx.codigo = codigo;
+    if (window.navigator && window.navigator.onLine === false) { telaFalha(ctx, 'Este aparelho está sem internet. Nada foi enviado.'); return; }
+    var pedido = L.pedidoEnvio(ctx.st, ctx.r, base64(ctx.buf), codigo);
+    /* O servidor de envio aceita pedidos de até 5 MB. Uma proposta comum fica bem abaixo disso. */
+    if (pedido.pdf.length > 3300000) { telaFalha(ctx, 'O PDF ficou grande demais para o envio automático. Nada foi enviado. Baixe o PDF e envie pelo e-mail ' + ENV.remetente + '.'); return; }
+    ocupado = true;
+    dlgMostrar('Enviando a proposta', [
+      el('ul', { class: 'steps' }, el('li', { class: 'doing' }, el('span', { class: 'ic', 'aria-hidden': 'true' }), el('span', { text: 'Registrando no Notion e enviando o e-mail de ' + ENV.remetente }))),
+      par('Leva alguns segundos. Não feche esta janela.', 'dlg-note'),
+      el('p', { class: 'sr', role: 'status', text: 'Enviando a proposta.' })], []);
+    var ctrl = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+    var prazo = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 90000);
+    var fim = function () { window.clearTimeout(prazo); ocupado = false; };
+    /* Campos de formulário comuns: o navegador envia direto, sem consulta prévia ao servidor. */
+    window.fetch(ENV.webhook, { method: 'POST', body: new window.URLSearchParams(pedido), signal: ctrl ? ctrl.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (res) { return res.text().then(function (t) { return { status: res.status, texto: t }; }); })
+      .then(function (res) {
+        fim();
+        var j = null; try { j = JSON.parse(res.texto); } catch (e) { /* resposta fora do combinado */ }
+        if (j && j.ok === true) return telaSucesso(ctx, j);
+        if (j && j.ok === false && typeof j.erro === 'string') return telaRecusa(ctx, j);
+        telaIncerto(ctx, 'O servidor de envio respondeu de forma inesperada (código ' + res.status + ').');
+      }, function (e) {
+        fim();
+        var semRede = window.navigator && window.navigator.onLine === false;
+        telaIncerto(ctx, (e && e.name === 'AbortError' ? 'O servidor de envio demorou demais para responder.' : 'Não chegou resposta do servidor de envio.') + (semRede ? ' Este aparelho está sem internet agora.' : ''));
+      });
+  }
+
+  function fechamento(ctx, titulo, corpo, tentar) {
+    var botoes = [];
+    if (tentar) botoes.push(botao('Tentar de novo', '', function () { if (ctxEnvio === ctx) telaConferir(ctx); }));
+    botoes.push(botao('Baixar PDF', '', function () { dlgFechar(); baixar(); }));
+    botoes.push(botao('Fechar', 'primary', dlgFechar, true));
+    dlgMostrar(titulo, corpo, botoes);
+  }
+  /* Casos em que é certo que nada saiu. */
+  function telaFalha(ctx, texto) { fechamento(ctx, 'A proposta não foi enviada', [par(texto, 'dlg-warn')], true); }
+  function telaRecusa(ctx, j) {
+    var e = j.erro;
+    if (e === 'codigo') { guardarCodigo(''); ctx.codigo = ''; telaConferir(ctx, 'Código da equipe incorreto. Nada foi enviado. Confira o código e digite de novo.'); return; }
+    guardarCodigo(ctx.codigo);   /* o servidor confere o código antes de tudo: se a recusa é outra, o código está certo */
+    if (e === 'dados') return telaFalha(ctx, 'O servidor de envio não aceitou os dados da proposta. Confira o e-mail do cliente (um só endereço) e o e-mail do consultor, que precisa terminar em ' + ENV.dominio + '. Nada foi enviado.');
+    if (e === 'expirado') return telaFalha(ctx, 'O servidor de envio recusou o pedido porque a data ou a hora deste aparelho parecem erradas. Acerte o relógio do aparelho e envie de novo. Nada foi enviado.');
+    if (e === 'ativacao') return telaFalha(ctx, 'O envio automático ainda não está ativo no servidor. Nada foi enviado. Baixe o PDF e envie pelo e-mail ' + ENV.remetente + '.');
+    if (e === 'notion') return telaFalha(ctx, 'Não foi possível registrar a proposta no Notion e, por isso, o e-mail não foi enviado. Tente de novo em instantes. Se continuar, avise quem mantém a plataforma.');
+    if (e === 'email') {
+      fechamento(ctx, 'O e-mail não foi enviado', [
+        par('O Gmail de ' + ENV.remetente + ' não aceitou o envio. A proposta ficou no Notion com o status "Falha no envio".', 'dlg-warn'),
+        par('Tente de novo em instantes. Um novo envio cria outra linha no Notion; a que falhou fica como histórico.', 'dlg-note'),
+        el('p', { class: 'dlg-links' }, elo(j.url, 'Abrir o registro no Notion') || elo(ENV.notionBanco, 'Abrir o banco no Notion'))], true);
+      return;
+    }
+    telaIncerto(ctx, 'O servidor de envio devolveu uma recusa desconhecida (' + limpa(e).slice(0, 40) + ').');
+  }
+  /* Sem resposta clara do servidor: o e-mail pode ter saído. Quem tira a dúvida é o status da linha no Notion. */
+  function telaIncerto(ctx, motivo) {
+    fechamento(ctx, 'Envio não confirmado', [
+      par(motivo + ' Daqui não dá para saber se o e-mail saiu.', 'dlg-warn'),
+      par('Antes de enviar de novo, abra o banco "' + ENV.notionNome + '" no Notion e procure esta proposta. Status "Enviada": o e-mail saiu. Sem linha da proposta: nada saiu, pode enviar de novo. Status "Em envio" ou "Falha no envio": confira a pasta Enviados de ' + ENV.remetente + ' antes de reenviar.', 'dlg-note'),
+      el('p', { class: 'dlg-links' }, elo(ENV.notionBanco, 'Abrir o banco no Notion'))], true);
+  }
+  function telaSucesso(ctx, j) {
+    guardarCodigo(ctx.codigo);
+    ctx.enviadoEm = new Date(); guardarEnvio(ctx);
+    var semRegistro = j.aviso === 'registro';
+    dlgMostrar('Proposta enviada', [
+      par('E-mail enviado de ' + ENV.remetente + ' para ' + ctx.para + (ctx.cc !== ctx.para.toLowerCase() ? ', com cópia para ' + ctx.cc : '') + '.'),
+      par(semRegistro ? 'O e-mail saiu, mas o Notion não confirmou a atualização do registro: a linha pode ter ficado com o status "Em envio".' : 'A proposta foi registrada no banco "' + ENV.notionNome + '" do Notion.', semRegistro ? 'dlg-warn' : null),
+      el('p', { class: 'dlg-links' }, elo(j.url, 'Abrir o registro no Notion') || elo(ENV.notionBanco, 'Abrir o banco no Notion'))
+    ], [botao('Fechar', 'primary', dlgFechar, true)]);
+  }
+
+  /* ---------- Eventos ---------- */
+  function nova(branco) {
+    /* Os dados de quem monta a proposta ficam para a próxima: só os do cliente e os da proposta são limpos. */
+    var consultor = state && !state.exemplo ? state.cliente : null;
+    state = L.defaultState();
+    if (consultor) ['consultor', 'consultorEmail', 'contato'].forEach(function (k) { state.cliente[k] = consultor[k] || ''; });
+    lastBuf = null; lastSig = '';
+    montarOutros();
+    sincronizar(true);
+    $$('#form [aria-invalid]').forEach(function (n) { n.removeAttribute('aria-invalid'); });
+    atualizar();
+    if (branco) $('#cli-nome').focus();
+  }
+  function ligar() {
+    var form = $('#form');
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    form.addEventListener('input', function (e) {
+      var t = e.target; if (!t.dataset || !t.dataset.kind) return;
+      aplicar(t);
+      if (t.dataset.path && t.dataset.path.indexOf('bases.') === 0) sincronizar(false);
+      if (t.required && t.hasAttribute('aria-invalid')) t.setAttribute('aria-invalid', String(t.value).trim() ? 'false' : 'true');
+      atualizar();
+    });
+    form.addEventListener('change', function (e) {
+      var t = e.target; if (!t.dataset || !t.dataset.kind) return;
+      aplicar(t);
+      if (t.dataset.kind === 'money' || t.dataset.kind === 'int') { var v = valorDe(t); t.value = t.dataset.kind === 'money' ? (t.dataset.vazio && !v ? '' : fmtNum.format(v || 0)) : v; }
+      if (t.dataset.fmt) {
+        var f = t.dataset.fmt === 'doc' ? L.docFormatado(t.value) : L.telFormatado(t.value);
+        t.value = f; aplicar(t);
+      }
+      atualizar();
+    });
+    /* Outros serviços: campos livres, fora do mapa de campos do formulário. */
+    form.addEventListener('input', function (e) {
+      var t = e.target, campo = t.dataset ? t.dataset.outroCampo : null; if (!campo) return;
+      var linha = t.closest('[data-outro]'), o = linha ? state.outros[Number(linha.dataset.outro)] : null; if (!o) return;
+      o[campo] = campo === 'setup' || campo === 'mensal' ? parseMoney(t.value) : t.value;
+      atualizar();
+    });
+    form.addEventListener('change', function (e) {
+      var t = e.target, campo = t.dataset ? t.dataset.outroCampo : null;
+      if (campo === 'setup' || campo === 'mensal') t.value = dinheiroCampo(parseMoney(t.value));
+    });
+    form.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-outro-remover]') : null; if (!b) return;
+      state.outros.splice(Number(b.dataset.outroRemover), 1); montarOutros(); atualizar();
+      $('#btn-outro').focus();
+    });
+    $('#btn-outro').addEventListener('click', function () {
+      if (state.outros.length >= L.RULES.maxOutros) return;
+      state.outros.push({ nome: '', desc: '', setup: 0, mensal: 0 }); montarOutros(); atualizar();
+      var novo = $('#ou-' + state.outros.length + '-nome'); if (novo) novo.focus();
+    });
+    $('#zm-menos').addEventListener('click', function () { zoomPasso(-1); });
+    $('#zm-mais').addEventListener('click', function () { zoomPasso(1); });
+    $('#zm-valor').addEventListener('click', function () { zoomAplicar(1); });
+    $('#btn-pdf').addEventListener('click', baixar);
+    $('#btn-enviar').addEventListener('click', enviar);
+    $('#btn-branco').addEventListener('click', function () { nova(true); });
+    $('#btn-nova').addEventListener('click', function () {
+      var b = $('#btn-nova');
+      if (novaArmada) { clearTimeout(novaArmada); novaArmada = null; rotular(b, 'Nova proposta', 'Nova'); nova(true); return; }
+      rotular(b, 'Confirmar: limpar a proposta', 'Confirmar');
+      novaArmada = setTimeout(function () { novaArmada = null; rotular(b, 'Nova proposta', 'Nova'); }, 4000);
+    });
+    /* Esc não fecha a janela do envio enquanto o pedido está a caminho. */
+    dlg().addEventListener('cancel', function (e) { if (ocupado) e.preventDefault(); else ctxEnvio = null; });
+    var rz = null;
+    window.addEventListener('resize', function () { caberTotais(); clearTimeout(rz); rz = setTimeout(function () { if (lastBuf && libsOk()) desenhar(lastBuf); }, 300); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberTotais);
+  }
+
+  /* ---------- Início ---------- */
+  L.eachItem(function (it) { defs[it.id] = it; });
+  /* Proposta que chega pelo link da plataforma no Claude ("#p=..."): entra no lugar do rascunho, e o endereço é limpo em seguida. */
+  var chegada = null;
+  try { chegada = L.estadoDoLink(window.location.hash); } catch (e) { chegada = null; }
+  if (chegada) {
+    state = fundir(chegada.estado); state.exemplo = false;
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* o endereço fica como veio */ }
+  } else state = carregar();
+  montar();
+  montarOutros();
+  sincronizar(true);
+  ligar();
+  zoomMostrar();
+  /* Abre as frentes que já têm itens marcados. */
+  L.CATALOG.forEach(function (bu) {
+    var tem = !!(bu.ad && state.ad[bu.id]) || !!(bu.outros && state.outros.length) || bu.groups.some(function (g) { return g.items.some(function (it) { return state.sel[it.id]; }); });
+    if (tem) document.querySelector('details[data-bu="' + bu.id + '"]').open = true;
+  });
+  atualizar({ semSalvar: !chegada });
+  if (!libsOk()) {
+    status('Prévia indisponível');
+    $('#vazio').replaceChildren(el('b', { text: 'A prévia em PDF não carregou' }), 'Os valores ao lado continuam corretos. Recarregue a página para tentar de novo.');
+  }
+  if (chegada) {
+    /* Nada é enviado sozinho: a janela de conferência abre e espera o clique em "Enviar agora". */
+    if (chegada.enviar) window.setTimeout(enviar, 300);
+    else toast('Proposta carregada pelo link. Confira os dados.');
+  }
+})();
+
+</script>
+</body>
+</html>
