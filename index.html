@@ -399,9 +399,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
        envia o e-mail da conta oficial com cópia para o consultor e responde se deu certo. O Make só aceita o pedido com o código da equipe
        e com consultor do domínio da empresa. Dentro do Claude a página não alcança o Make: lá o botão leva a proposta para a versão web. */
     envio: {
-      /* ativo: false enquanto o envio central não está no ar (caixa oficial conectada ao Make e versão web publicada).
+      /* ativo: liga o envio central (ativado em 29/11/2026, depois do teste real de ponta a ponta).
          Com false, o botão "Enviar" só explica a situação e oferece o PDF; nenhum pedido sai da página. */
-      ativo: false,
+      ativo: true,
       remetente: 'comercial@ludogroup.com.br',
       dominio: '@ludogroup.com.br',
       webhook: 'https://hook.eu1.make.com/psn6p2d4cfmp5wgahtmr813oz5iupzep',
