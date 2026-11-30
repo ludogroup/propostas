@@ -253,7 +253,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
 <header class="top">
   <div class="brand" id="marca" role="img" aria-label="Ludo"></div>
   <h1>Gerador de propostas</h1>
-  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V183</span> · preços travados</span>
+  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V184</span> · preços travados</span>
   <span class="sp"></span>
   <button type="button" class="btn ghost" id="btn-nova"><span class="l">Nova proposta</span><span class="c">Nova</span></button>
   <button type="button" class="btn top-primary" id="btn-pdf"><span class="l">Baixar PDF</span><span class="c">PDF</span></button>
@@ -370,7 +370,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
 
   /* ---------- Regras gerais (travadas) ---------- */
   var RULES = {
-    versao: 'V183',
+    versao: 'V184',
     adSetup: 797,
     /* Rating (coluna R da planilha). Na plataforma cada produto tem o seu rating, escolhido logo abaixo do produto. Uso interno: não aparece na proposta. */
     rating: { AAA: 1.0, AA: 1.1, A: 1.2, B: 1.3, C: 1.4, D: 1.5 },
@@ -572,9 +572,10 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
           { id: 'at.holdingsem', label: 'Holding patrimonial (para dividendos)', note: 'Sem integralização de bens e sem emissão de NFs.', qty: { def: 1 }, calc: unit(570, 9) },
           /* V181 (linha 737): fórmula por patrimônio. Implementação = curva Wealth do patrimônio x 200%; sem mensalidade. */
           { id: 'at.holdingcom', label: 'Holding patrimonial com integralização de bens', note: 'Sem emissão de NFs.', base: { def: 2000000, label: 'Patrimônio a integralizar', curto: 'Patrimônio' }, calc: { type: 'curveSetup', a: WEALTH.a, b: WEALTH.b, pct: 2 } },
-          { id: 'at.spe', label: 'SPE ou SCP', note: 'Estruturas específicas.', qty: { def: 1 }, calc: unit(570, 1.5) },
-          { id: 'at.offshore', label: 'Offshore', note: 'Estrutura internacional para gestão patrimonial (consultar tabela por país).', calc: { type: 'consult' } },
-          { id: 'at.trust', label: 'Trust', note: 'Estrutura internacional para investimento de capital financeiro.', qty: { def: 1 }, calc: unit(275, 20) }
+          /* V184: "SPE ou SCP" virou dois produtos (linhas 738 e 739), com o mesmo preço cada um. Na planilha a descrição ainda está em branco;
+             os dois textos abaixo foram escritos para a plataforma e precisam de revisão. Offshore e Trust foram para a frente XII (Ludo Offshore). */
+          { id: 'at.spe', label: 'SPE – Sociedade de Propósito Específico', guia: 'Estrutura societária para um empreendimento ou projeto específico.', qty: { def: 1 }, calc: unit(570, 1.5) },
+          { id: 'at.scp', label: 'SCP – Sociedade em Conta de Participação', guia: 'Estrutura societária com sócio ostensivo e sócios participantes, para um negócio específico.', qty: { def: 1 }, calc: unit(570, 1.5) }
         ] },
         { title: 'Planejamento tributário PJ', rk: 'at.pt', items: [
           { id: 'at.pt.posadm', label: 'Pós-pago: planejamento e execução da revisão tributária pelas vias administrativas', guia: 'Revisão da carga tributária da empresa pela via administrativa. Além da implementação, honorário de êxito de 30% da economia gerada por 24 meses.', qty: { def: 1 }, calc: oneoff(3700), mensalText: '+ 30% da economia gerada por 24 meses' },
@@ -658,7 +659,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       id: 'trade', roman: 'XI', name: 'Ludo Trade', sub: 'Plataforma de investimentos',
       ad: 'Análise e Diagnóstico para avaliação e emissão de dívida ou equity.',
       groups: [
-        { title: 'Trade', rk: 'trade', items: [
+        { title: 'Originação, estruturação, emissão e RI', rk: 'trade', items: [   /* V184: o grupo se chamava "Trade" */
           { id: 'trade.estruturacao', label: 'Estruturação', note: 'Planejamento e estruturação de captações por dívida ou equity, definindo instrumentos, condições e riscos financeiros.', qty: { def: 40, unit: 'horas' }, calc: oneoff(490) },
           { id: 'trade.emissao', label: 'Emissão e distribuição de títulos e valores mobiliários', note: 'Coordenação da emissão de instrumentos financeiros e da sua distribuição a investidores, observando as exigências regulatórias aplicáveis.', qty: { def: 1 }, calc: oneoff(9900) },
           { id: 'trade.ri', label: 'Relação com investidores (RI) e manutenção do título', note: 'Gestão do relacionamento com investidores, monitoramento de obrigações, pagamentos e manutenção dos títulos emitidos.', qty: { def: 1 }, calc: unit(799, 0) },
@@ -667,7 +668,20 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       ]
     },
     {
-      id: 'multi', roman: 'XII', name: 'Ludo Group', sub: 'Multidisciplinar',
+      /* V184: frente nova (linhas 808 a 815). Offshore e Trust vieram da A&T, com os ids antigos para os rascunhos guardados continuarem
+         valendo; a Saída fiscal é nova. Offshore e Saída fiscal não têm preço de tabela: o valor é digitado ("Sob consulta" em branco). */
+      id: 'offshore', roman: 'XII', name: 'Ludo Offshore', sub: 'Serviços financeiros & estruturas internacionais',
+      ad: 'Análise e Diagnóstico para avaliar questões internacionais (offshore).',
+      groups: [
+        { title: 'Estruturas e serviços internacionais', rk: 'at.estruturas', items: [
+          { id: 'at.offshore', label: 'Offshore', note: 'Estrutura internacional para gestão patrimonial. Abertura da empresa, com todos os documentos.', calc: { type: 'consult' } },
+          { id: 'at.trust', label: 'Trust', note: 'Estrutura internacional para investimento de capital financeiro.', qty: { def: 1 }, calc: unit(275, 20) },
+          { id: 'offshore.saidafiscal', label: 'Saída fiscal', note: 'Planejamento e execução da saída fiscal do Brasil, incluindo regularização tributária, obrigações legais e declarações.', calc: { type: 'consult' } }
+        ] }
+      ]
+    },
+    {
+      id: 'multi', roman: 'XIII', name: 'Ludo Group', sub: 'Multidisciplinar',
       /* Esta frente não tem linha de A&D. Na V183 ela ficou com um só grupo, "(outros serviços)" (linhas 810 a 815): a Consultoria por hora
          (R$ 370 por hora, agora com o desconto do parcelamento como os demais) e as linhas livres, com nome e valores digitados por quem
          monta a proposta. O grupo "Planejamento de reestruturação de dívidas" saiu: seus produtos foram para a People, a Law e a CredEx. */
@@ -755,7 +769,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       rating: {},
       ad: {}, sel: {}, qty: {}, base: {},
       manualSetup: {}, manualMensal: {},   /* valores digitados nos itens "Sob consulta" */
-      outros: [],                          /* outros serviços da frente XII: { nome, desc, setup, mensal } */
+      outros: [],                          /* outros serviços da frente Multidisciplinar: { nome, desc, setup, mensal } */
       pag: { forma: 'Pix', parcelas: '12x', indicacoes: 0, renovacao: false },
       passos: RULES.passosPadrao.slice(),
       anexo: true
@@ -1704,7 +1718,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     });
   }
 
-  /* ---------- Outros serviços (campo livre da frente XII) ---------- */
+  /* ---------- Outros serviços (campo livre da frente Multidisciplinar) ---------- */
   function dinheiroCampo(v) { v = typeof v === 'number' ? v : parseMoney(v); return v > 0 ? fmtNum.format(v) : ''; }
   function montarOutros() {
     var host = $('#outros'); if (!host) return;
