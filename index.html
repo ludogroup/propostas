@@ -253,7 +253,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
 <header class="top">
   <div class="brand" id="marca" role="img" aria-label="Ludo"></div>
   <h1>Gerador de propostas</h1>
-  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V184</span> · preços travados</span>
+  <span class="lock" title="Os preços são calculados pelas regras da planilha A&amp;D e não podem ser editados aqui.">Tabela <span id="versao">V185</span> · preços travados</span>
   <span class="sp"></span>
   <button type="button" class="btn ghost" id="btn-nova"><span class="l">Nova proposta</span><span class="c">Nova</span></button>
   <button type="button" class="btn top-primary" id="btn-pdf"><span class="l">Baixar PDF</span><span class="c">PDF</span></button>
@@ -264,7 +264,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   <div class="side">
   <div class="totals" role="group" aria-label="Resumo dos valores">
     <div class="tot setup"><div class="k">Implementação</div><div class="v" id="t-setup">R$ 0,00</div><div class="s" id="t-setup-s">&nbsp;</div></div>
-    <div class="tot dark"><div class="k">Assinatura mensal</div><div class="v" id="t-mensal">R$ 0,00</div><div class="s">por mês</div></div>
+    <div class="tot dark"><div class="k">Assinatura mensal</div><div class="v" id="t-mensal">R$ 0,00</div><div class="s" id="t-mensal-s">por mês</div></div>
     <div class="tot"><div class="k">1º ano (interno)</div><div class="v" id="t-ano">R$ 0,00</div><div class="s" id="t-ano-s">implementação + 12 meses</div></div>
   </div>
   <form class="form" id="form" novalidate autocomplete="off">
@@ -286,7 +286,6 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
           <div class="f"><label for="pg-forma">Forma de pagamento da implementação</label><select id="pg-forma" data-path="pag.forma" data-kind="text"></select></div>
           <div class="f"><label for="pg-parcelas">Parcelamento da implementação</label>
             <select id="pg-parcelas" data-path="pag.parcelas" data-kind="text">
-              <option value="1x">1x (10% de desconto)</option><option value="3x">3x (5% de desconto)</option><option value="6x">6x (3% de desconto)</option><option value="12x">12x (sem desconto)</option>
             </select></div>
         </div>
         <div class="f"><label for="cli-consultor">Consultor responsável</label><input type="text" id="cli-consultor" data-path="cliente.consultor" data-kind="text" required></div>
@@ -370,14 +369,17 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
 
   /* ---------- Regras gerais (travadas) ---------- */
   var RULES = {
-    versao: 'V184',
+    versao: 'V185',
     adSetup: 797,
     /* Rating (coluna R da planilha). Na plataforma cada produto tem o seu rating, escolhido logo abaixo do produto. Uso interno: não aparece na proposta. */
     rating: { AAA: 1.0, AA: 1.1, A: 1.2, B: 1.3, C: 1.4, D: 1.5 },
     ratingPadrao: 'A',
     /* Desconto pela quantidade de produtos contratados: 0,5% por linha marcada (H636 = 1 - n x 0,5%). */
     descontoPorItem: 0.005,
-    parcelas: { '1x': 0.10, '3x': 0.05, '6x': 0.03, '12x': 0 },
+    /* Rascunho-14: desconto decrescente no parcelamento da implementação, em até 10x sem juros: 1x 10%, 2x 9%, 3x 8% e assim por diante, até 10x 1%.
+       (Até a V184: 1x 10%, 3x 5%, 6x 3% e 12x sem desconto.) */
+    parcelas: { '1x': 0.10, '2x': 0.09, '3x': 0.08, '4x': 0.07, '5x': 0.06, '6x': 0.05, '7x': 0.04, '8x': 0.03, '9x': 0.02, '10x': 0.01 },
+    parcelaPadrao: '10x',
     formas: ['Pix', 'Cartão de crédito', 'Boleto'],
     cashbackPorIndicacao: 0.01,
     maxIndicacoes: 15,
@@ -673,9 +675,11 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       id: 'offshore', roman: 'XII', name: 'Ludo Offshore', sub: 'Serviços financeiros & estruturas internacionais',
       ad: 'Análise e Diagnóstico para avaliar questões internacionais (offshore).',
       groups: [
-        { title: 'Estruturas e serviços internacionais', rk: 'at.estruturas', items: [
+        /* V185: os produtos deste grupo são cotados em dólar (moeda: 'US$'). Eles não entram nos totais em reais: aparecem com "US$" na linha,
+           no subtotal da empresa e em uma linha própria do investimento. A A&D da frente continua em reais. */
+        { title: 'Estruturas e serviços internacionais', rk: 'at.estruturas', moeda: 'US$', items: [
           { id: 'at.offshore', label: 'Offshore', note: 'Estrutura internacional para gestão patrimonial. Abertura da empresa, com todos os documentos.', calc: { type: 'consult' } },
-          { id: 'at.trust', label: 'Trust', note: 'Estrutura internacional para investimento de capital financeiro.', qty: { def: 1 }, calc: unit(275, 20) },
+          { id: 'at.trust', label: 'Trust', note: 'Estrutura internacional para investimento de capital financeiro.', qty: { def: 1 }, calc: unit(50, 20) },   /* V185: base de US$ 50 (era R$ 275 = 50 x 5,5) */
           { id: 'offshore.saidafiscal', label: 'Saída fiscal', note: 'Planejamento e execução da saída fiscal do Brasil, incluindo regularização tributária, obrigações legais e declarações.', calc: { type: 'consult' } }
         ] }
       ]
@@ -708,6 +712,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   function num(x, d) { var n = Number(x); return isFinite(n) ? n : d; }
   var fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   function brl(x) { return fmtBRL.format(x || 0).replace(/ /g, ' '); }
+  var fmt2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function usd(x) { return 'US$ ' + fmt2.format(x || 0); }
   function brl0(x) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(x || 0).replace(/ /g, ' '); }
   function pct(x, d) { return new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 0 : d }).format(x); }
   function pctAuto(x) { return new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(x); }
@@ -770,7 +776,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       ad: {}, sel: {}, qty: {}, base: {},
       manualSetup: {}, manualMensal: {},   /* valores digitados nos itens "Sob consulta" */
       outros: [],                          /* outros serviços da frente Multidisciplinar: { nome, desc, setup, mensal } */
-      pag: { forma: 'Pix', parcelas: '12x', indicacoes: 0, renovacao: false },
+      pag: { forma: 'Pix', parcelas: RULES.parcelaPadrao, indicacoes: 0, renovacao: false },
       passos: RULES.passosPadrao.slice(),
       anexo: true
     };
@@ -906,13 +912,15 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     var qd = Math.max(0, 1 - n * RULES.descontoPorItem);
     var ind = Math.max(0, Math.min(RULES.maxIndicacoes, Math.round(num(st.pag.indicacoes, 0))));
     var cb = ind * RULES.cashbackPorIndicacao;
-    var av = RULES.parcelas[st.pag.parcelas] || 0;
+    /* Parcelamento fora da tabela atual (rascunho antigo em 12x, por exemplo) cai no padrão. */
+    var parc = RULES.parcelas[st.pag.parcelas] != null ? st.pag.parcelas : RULES.parcelaPadrao;
+    var av = RULES.parcelas[parc] || 0;
     var renov = !!st.pag.renovacao;
-    var res = { itens: n, qd: qd, descQtd: 1 - qd, cb: cb, av: av, indicacoes: ind, bus: [], items: {}, variaveis: [] };
-    var tot = { setupGross: 0, setupQd: 0, setupCb: 0, setup: 0, mensalGross: 0, mensalQd: 0, mensal: 0 };
+    var res = { itens: n, qd: qd, descQtd: 1 - qd, cb: cb, av: av, parcelas: parc, indicacoes: ind, bus: [], items: {}, variaveis: [] };
+    var tot = { setupGross: 0, setupQd: 0, setupCb: 0, setup: 0, mensalGross: 0, mensalQd: 0, mensal: 0, usdSetup: 0, usdMensal: 0 };
 
     CATALOG.forEach(function (bu) {
-      var b = { id: bu.id, roman: bu.roman, name: bu.name, sub: bu.sub, lines: [], setup: 0, mensal: 0, count: 0 };
+      var b = { id: bu.id, roman: bu.roman, name: bu.name, sub: bu.sub, lines: [], setup: 0, mensal: 0, usdSetup: 0, usdMensal: 0, count: 0 };
       if (bu.ad && st.ad[bu.id]) {
         var g0 = RULES.adSetup, f0 = r2(g0 * (1 - cb));
         b.lines.push({ id: bu.id + '.ad', label: 'A&D', note: bu.ad, setup: f0, mensal: 0, isAd: true, baseLabel: '', baseText: '' });
@@ -920,14 +928,14 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
         tot.setupGross += g0; tot.setupQd += g0; tot.setupCb += f0; tot.setup += f0;
       }
       bu.groups.forEach(function (grp) {
-        var first = true;
+        var first = true, emDolar = grp.moeda === 'US$';
         grp.items.forEach(function (it) {
           var r = calcItem(it, st);
           var rt = r.scaled ? ratingDe(it, grp, st) : 1, k = r.scaled ? qd : 1;
           var sBase = r.setupRaw * rt, mBase = r.mensalRaw * rt;
           var sG = r2(sBase), mG = r2(mBase), sQ = r2(sBase * k), mQ = r2(mBase * k);
           var sCb = r2(sBase * k * (1 - cb)), sF = r2(sBase * k * (1 - cb) * (1 - (it.semParcela ? 0 : av))), mF = r2(mBase * k * (1 - cb));
-          res.items[it.id] = { setup: sF, mensal: mF, rotulo: r.rotulo, Q: r.Q, q: r.q };
+          res.items[it.id] = { setup: sF, mensal: mF, rotulo: r.rotulo, Q: r.Q, q: r.q, moeda: emDolar ? 'US$' : undefined };
           if (it.calc.type === 'info') {
             var fee = percentual(st.opt[it.calc.from]);
             res.items[it.id].rotulo = fee > 0 ? int(fee) + '% do valor captado' : 'Sob consulta';
@@ -939,7 +947,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
           }
           if (!st.sel[it.id]) return;
           var line = { id: it.id, label: it.label, note: it.note || (it.bullets && it.bullets.length ? undefined : it.guia), bullets: it.bullets, setup: sF, mensal: mF, rotulo: res.items[it.id].rotulo,
-            mensalText: it.mensalText, setupNote: it.setupNote };
+            mensalText: it.mensalText, setupNote: it.setupNote, moeda: emDolar ? 'US$' : undefined };
           var bt = baseTexto(it, r, st); line.baseLabel = bt[0]; line.baseText = bt[1];
           if (it.feeAa && r.Q > 0) line.baseNote = 'equivale a ' + pct(mF * 12 / r.Q, 2) + ' a.a.';
           if (first) {
@@ -950,9 +958,14 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
             first = false;
           }
           b.lines.push(line); b.count++;
-          b.setup += sF; b.mensal += mF;
-          tot.setupGross += sG; tot.setupQd += sQ; tot.setupCb += sCb; tot.setup += sF;
-          tot.mensalGross += mG; tot.mensalQd += mQ; tot.mensal += mF;
+          if (emDolar) {
+            /* Valor em dólar: fica fora de todos os totais e descontos em reais. */
+            b.usdSetup += sF; b.usdMensal += mF; tot.usdSetup += sF; tot.usdMensal += mF;
+          } else {
+            b.setup += sF; b.mensal += mF;
+            tot.setupGross += sG; tot.setupQd += sQ; tot.setupCb += sCb; tot.setup += sF;
+            tot.mensalGross += mG; tot.mensalQd += mQ; tot.mensal += mF;
+          }
           if (it.mensalText) res.variaveis.push({ bu: bu.name, label: it.label, texto: it.mensalText });
           if (it.calc.type === 'info' && percentual(st.opt[it.calc.from]) > 0) res.variaveis.push({ bu: bu.name, label: it.label + ' (' + bu.name + ')', texto: line.rotulo });
         });
@@ -967,8 +980,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
         tot.setupGross += o.setup; tot.setupQd += o.setup; tot.setupCb += o.setup; tot.setup += o.setup;
         tot.mensalGross += o.mensal; tot.mensalQd += o.mensal; tot.mensal += o.mensal;
       });
-      b.setup = r2(b.setup); b.mensal = r2(b.mensal);
-      if (!b.setup && !b.mensal) {
+      b.setup = r2(b.setup); b.mensal = r2(b.mensal); b.usdSetup = r2(b.usdSetup); b.usdMensal = r2(b.usdMensal);
+      if (!b.setup && !b.mensal && !b.usdSetup && !b.usdMensal) {
         var rot = b.lines.map(function (l) { return l.rotulo; }).filter(Boolean);
         b.rotulo = rot.indexOf('Sem custo') >= 0 ? 'Sem custo' : (rot.indexOf('Sob consulta') >= 0 ? 'Sob consulta' : (rot[0] || ''));
         /* No PDF a frase "Sem custo" não aparece (Rascunho-12): a linha fica com traço nas duas colunas de valor. */
@@ -977,7 +990,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       if (b.count) res.bus.push(b);
     });
 
-    ['setupGross', 'setupQd', 'setupCb', 'setup', 'mensalGross', 'mensalQd', 'mensal'].forEach(function (key) { tot[key] = r2(tot[key]); });
+    ['setupGross', 'setupQd', 'setupCb', 'setup', 'mensalGross', 'mensalQd', 'mensal', 'usdSetup', 'usdMensal'].forEach(function (key) { tot[key] = r2(tot[key]); });
     tot.descQdSetup = r2(tot.setupGross - tot.setupQd);
     tot.descCbSetup = r2(tot.setupQd - tot.setupCb);
     tot.descAv = r2(tot.setupCb - tot.setup);
@@ -985,7 +998,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     tot.descCbMensal = r2(tot.mensalQd - tot.mensal);
     tot.renovacao = renov;
     tot.setupFinal = renov ? 0 : tot.setup;
-    tot.nParcelas = parseInt(st.pag.parcelas, 10) || 1;
+    tot.usdSetupFinal = renov ? 0 : tot.usdSetup;
+    tot.nParcelas = parseInt(parc, 10) || 1;
     tot.parcela = r2(tot.setupFinal / tot.nParcelas);
     tot.ano1 = r2(tot.setupFinal + tot.mensal * 12);
     res.tot = tot;
@@ -1028,9 +1042,11 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   var FORMA_FRASE = { 'Pix': 'no Pix', 'Boleto': 'no boleto', 'Cartão de crédito': 'no cartão de crédito' };
   function pagamentoFrase(st, tot) {
     if (tot.renovacao) return 'Renovação de contrato';
-    if (!tot.setupFinal) return ' ';   /* nada a pagar de implementação (só itens sem custo ou sob consulta): não há parcela para descrever */
-    return (tot.nParcelas > 1 ? tot.nParcelas + 'x de ' + brl(tot.parcela) : 'À vista') + ' ' + (FORMA_FRASE[st.pag.forma] || ('· ' + st.pag.forma));
+    var emDolar = tot.usdSetupFinal ? '+ ' + usd(tot.usdSetupFinal) : '';   /* V185: parte da implementação cotada em dólar */
+    if (!tot.setupFinal) return emDolar || ' ';   /* nada a pagar em reais (só itens sem custo, sob consulta ou em dólar): não há parcela para descrever */
+    return (tot.nParcelas > 1 ? tot.nParcelas + 'x de ' + brl(tot.parcela) : 'À vista') + ' ' + (FORMA_FRASE[st.pag.forma] || ('· ' + st.pag.forma)) + (emDolar ? ' ' + emDolar : '');
   }
+  function mensalFrase(tot) { return 'por mês' + (tot.usdMensal ? ' + ' + usd(tot.usdMensal) : ''); }
   function eyebrow(t, color) { return { text: String(t).toUpperCase(), fontSize: 7, characterSpacing: 1.6, color: color || C.caramel, bold: true }; }
   function section(n, kicker, title, lead) {
     var st = [
@@ -1040,8 +1056,14 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     if (lead) st.push({ text: lead, fontSize: 9.5, color: C.gray, margin: [0, 6, 90, 0], lineHeight: 1.35 });
     return { stack: st, margin: [0, 0, 0, 14], unbreakable: true };
   }
-  function money(v, o) { o = o || {}; return { text: brl(v), alignment: 'right', fontSize: o.size || 9, bold: !!o.bold, color: o.color || C.ink, noWrap: true }; }
+  function money(v, o) { o = o || {}; return { text: o.moeda ? usd(v) : brl(v), alignment: 'right', fontSize: o.size || 9, bold: !!o.bold, color: o.color || C.ink, noWrap: true }; }
   function dash() { return { text: '–', alignment: 'right', color: C.silver }; }
+  /* Valor em reais e, quando houver, em dólar, um abaixo do outro. */
+  function dois(vr, vu, o) {
+    var d = Object.assign({}, o || {}, { moeda: 'US$' });
+    if (vr && vu) return { stack: [money(vr, o), money(vu, d)] };
+    return vu ? money(vu, d) : (vr ? money(vr, o) : dash());
+  }
 
   var tableLayout = {
     hLineWidth: function (i, node) { return (i === 0 || i === node.table.body.length) ? 0 : (i === 1 ? 0.9 : 0.5); },
@@ -1077,8 +1099,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     var starts = {}, temSub = b.lines.length > 1;
     b.lines.forEach(function (l, idx) {
       var left = [{ text: l.label, bold: true, fontSize: 9.2, color: C.ink }];
-      if (l.note) left.push({ text: l.note, fontSize: 7.8, color: C.gray, margin: [0, 2, 0, 0], lineHeight: 1.3 });
-      if (l.bullets && l.bullets.length) left.push({ ul: l.bullets.slice(), fontSize: 7.8, color: C.gray, margin: [0, 3, 0, 0], lineHeight: 1.3, markerColor: C.caramel });
+      /* Rascunho-14: toda descrição começa com o marcador, mesmo quando é uma linha só, para ficar claro que é uma descrição. */
+      var desc = (l.note ? [l.note] : []).concat(l.bullets || []);
+      if (desc.length) left.push({ ul: desc, fontSize: 7.8, color: C.gray, margin: [0, 3, 0, 0], lineHeight: 1.3, markerColor: C.caramel });
       var base = [];
       if (l.baseLabel) base.push({ text: l.baseLabel, fontSize: 7, color: C.mid });
       base.push({ text: l.baseText || '', fontSize: 8, color: C.gray });
@@ -1087,8 +1110,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       if (l.rotulo != null && l.rotulo !== '' && l.rotulo !== 'Sem custo' && !l.setup && !l.mensal) {
         cs = { text: l.rotulo, alignment: 'right', fontSize: 8, color: C.mid, colSpan: 2 }; cm = {};
       } else {
-        cs = l.setup ? { stack: [money(l.setup)].concat(l.setupNote ? [{ text: l.setupNote, fontSize: 6.8, color: C.mid, alignment: 'right', margin: [0, 1, 0, 0] }] : []) } : dash();
-        if (l.mensal) cm = { stack: [money(l.mensal)].concat(l.mensalText ? [{ text: l.mensalText, fontSize: 6.8, color: C.mid, alignment: 'right', margin: [0, 1, 0, 0] }] : []) };
+        cs = l.setup ? { stack: [money(l.setup, { moeda: l.moeda })].concat(l.setupNote ? [{ text: l.setupNote, fontSize: 6.8, color: C.mid, alignment: 'right', margin: [0, 1, 0, 0] }] : []) } : dash();
+        if (l.mensal) cm = { stack: [money(l.mensal, { moeda: l.moeda })].concat(l.mensalText ? [{ text: l.mensalText, fontSize: 6.8, color: C.mid, alignment: 'right', margin: [0, 1, 0, 0] }] : []) };
         else if (l.mensalText) cm = { text: l.mensalText, fontSize: 7.2, color: C.gray, alignment: 'right' };
         else cm = dash();
       }
@@ -1104,8 +1127,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       var inner = [row];
       if (ultimo) inner.push([
         { text: 'Subtotal ' + b.name, fontSize: 8, color: C.mid, bold: true, margin: [0, 1, 0, 0] }, {},
-        b.setup ? money(b.setup, { bold: true, color: C.navy }) : dash(),
-        b.mensal ? money(b.mensal, { bold: true, color: C.navy }) : dash()
+        dois(b.setup, b.usdSetup, { bold: true, color: C.navy }),
+        dois(b.mensal, b.usdMensal, { bold: true, color: C.navy })
       ]);
       stack.push({ table: { widths: wBU(), body: inner }, layout: ultimo ? subLayout : nestedLayout });
       body.push([{ colSpan: 4, stack: stack }, {}, {}, {}]);
@@ -1137,7 +1160,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     return { table: { widths: [TILE_1, TILE_GAP, '*', TILE_GAP, '*'], body: [[
       bloco(C.sand, 'Empresas do projeto', C.caramelDark, String(n), C.navy, n === 1 ? 'frente de atuação' : 'frentes de atuação', C.gray), { text: '' },
       bloco(C.blue, 'Implementação', C.white, tot.renovacao ? 'Isenta' : brl(tot.setupFinal), C.white, pagamentoFrase(st, tot), C.white), { text: '' },
-      bloco(C.navy, 'Assinatura mensal', C.light, brl(tot.mensal), C.off, 'por mês', C.silver)
+      bloco(C.navy, 'Assinatura mensal', C.light, brl(tot.mensal), C.off, mensalFrase(tot), C.silver)
     ]] }, layout: semBordas, margin: [0, 0, 0, 10] };
   }
   function kv(k, v) { return { stack: [eyebrow(k, C.mid), { text: v, fontSize: 9.5, color: C.ink, margin: [0, 3, 0, 0] }] }; }
@@ -1245,7 +1268,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       { text: 'MENSALIDADE', fontSize: 6.5, characterSpacing: 1, color: C.mid, bold: true, alignment: 'right' }
     ]];
     r.bus.forEach(function (b) {
-      ib.push([{ text: [{ text: b.roman + '   ', color: C.caramel, bold: true, fontSize: 8 }, { text: b.name, bold: true, color: C.ink, fontSize: 9.5 }, { text: '   ' + b.sub, color: C.mid, fontSize: 7.8 }] }, (!b.setup && !b.mensal && b.rotuloPdf) ? { text: b.rotuloPdf, colSpan: 2, alignment: 'right', fontSize: 8, color: C.mid } : (b.setup ? money(b.setup) : dash()), (!b.setup && !b.mensal && b.rotuloPdf) ? {} : (b.mensal ? money(b.mensal) : dash())]);
+      ib.push([{ text: [{ text: b.roman + '   ', color: C.caramel, bold: true, fontSize: 8 }, { text: b.name, bold: true, color: C.ink, fontSize: 9.5 }, { text: '   ' + b.sub, color: C.mid, fontSize: 7.8 }] }, (!b.setup && !b.mensal && b.rotuloPdf) ? { text: b.rotuloPdf, colSpan: 2, alignment: 'right', fontSize: 8, color: C.mid } : dois(b.setup, b.usdSetup), (!b.setup && !b.mensal && b.rotuloPdf) ? {} : dois(b.mensal, b.usdMensal)]);
     });
     var menos = function (v) { return v > 0 ? { text: '- ' + brl(v), alignment: 'right', color: C.blue, noWrap: true } : dash(); };
     var temDesc = tot.descQdSetup > 0 || tot.descQdMensal > 0 || tot.descCbSetup > 0 || tot.descCbMensal > 0 || tot.descAv > 0 || tot.renovacao;
@@ -1253,9 +1276,11 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       ib.push([{ text: 'Subtotal sem descontos', fontSize: 8.5, color: C.gray }, money(tot.setupGross, { color: C.gray }), money(tot.mensalGross, { color: C.gray })]);
       if (tot.descQdSetup > 0 || tot.descQdMensal > 0) ib.push([{ text: 'Desconto pela quantidade de produtos contratados (' + r.itens + (r.itens === 1 ? ' item' : ' itens') + ', ' + pctAuto(r.descQtd) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descQdSetup), menos(tot.descQdMensal)]);
       if (tot.descCbSetup > 0 || tot.descCbMensal > 0) ib.push([{ text: 'Cashback por indicações (' + r.indicacoes + (r.indicacoes === 1 ? ' indicação qualificada' : ' indicações qualificadas') + ', ' + pct(r.cb) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descCbSetup), menos(tot.descCbMensal)]);
-      if (tot.descAv > 0) ib.push([{ text: 'Desconto da implementação em ' + st.pag.parcelas + ' (' + pct(r.av) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descAv), dash()]);
+      if (tot.descAv > 0) ib.push([{ text: 'Desconto da implementação em ' + r.parcelas + ' (' + pct(r.av) + ')', fontSize: 8.5, color: C.blue }, menos(tot.descAv), dash()]);
       if (tot.renovacao) ib.push([{ text: 'Renovação de contrato: implementação isenta', fontSize: 8.5, color: C.blue }, menos(tot.setup), dash()]);
     }
+    /* V185: valores em dólar ficam fora dos totais em reais e ganham uma linha própria. */
+    if (tot.usdSetup || tot.usdMensal) ib.push([{ text: 'Valores em dólar (US$), não somados aos totais em reais', fontSize: 8.5, color: C.gray }, tot.usdSetupFinal ? money(tot.usdSetupFinal, { moeda: 'US$' }) : dash(), tot.usdMensal ? money(tot.usdMensal, { moeda: 'US$' }) : dash()]);
     content.push({ table: { headerRows: 1, widths: ['*', 96, 96], body: ib, dontBreakRows: true }, layout: tableLayout, margin: [0, 0, 0, 16] });
 
     var larguraCaixa = (PAGE.w - PAGE.mx * 2) / 2 - 36;
@@ -1264,14 +1289,14 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       stack: [
         { table: { widths: ['*', '*'], body: [[
           { fillColor: C.blue, margin: [18, 16, 18, 16], stack: [eyebrow('Implementação (setup)', C.white), { text: tot.renovacao ? 'Isenta' : brl(tot.setupFinal), font: 'PoppinsX', fontSize: tamanhoQueCabe(tot.renovacao ? 'Isenta' : brl(tot.setupFinal), larguraCaixa, 25), color: C.white, margin: [0, 6, 0, 4], lineHeight: 1, noWrap: true }, { text: pagamentoFrase(st, tot), fontSize: 8.5, color: C.white }] },
-          { fillColor: C.navy, margin: [18, 16, 18, 16], stack: [eyebrow('Assinatura (mensalidade)', C.silver), { text: brl(tot.mensal), font: 'PoppinsX', fontSize: tamanhoQueCabe(brl(tot.mensal), larguraCaixa, 25), color: C.off, margin: [0, 6, 0, 4], lineHeight: 1, noWrap: true }, { text: 'por mês', fontSize: 8.5, color: C.light }] }
+          { fillColor: C.navy, margin: [18, 16, 18, 16], stack: [eyebrow('Assinatura (mensalidade)', C.silver), { text: brl(tot.mensal), font: 'PoppinsX', fontSize: tamanhoQueCabe(brl(tot.mensal), larguraCaixa, 25), color: C.off, margin: [0, 6, 0, 4], lineHeight: 1, noWrap: true }, { text: mensalFrase(tot), fontSize: 8.5, color: C.light }] }
         ]] }, layout: semBordas, margin: [0, 0, 0, 16] },
         { columns: [
           Object.assign(kv2('Forma de pagamento da implementação', tot.renovacao ? 'Não se aplica' : st.pag.forma), { width: 188 }),
-          Object.assign(kv2('Parcelamento da implementação', tot.renovacao ? 'Não se aplica' : (st.pag.parcelas + (r.av > 0 ? ' (' + pct(r.av) + ' de desconto)' : ''))), { width: 165 }),
+          Object.assign(kv2('Parcelamento da implementação', tot.renovacao ? 'Não se aplica' : (r.parcelas + (r.av > 0 ? ' (' + pct(r.av) + ' de desconto)' : ''))), { width: 165 }),
           Object.assign(kv2('Proposta válida até', dataBR(r.validade)), { width: '*' })
         ], columnGap: 14, margin: [0, 0, 0, 12] },
-        { text: 'Pagamento da implementação: 10% de desconto em 1x, 5% em 3x e 3% em 6x. Cashback por indicações: 1% de desconto para cada indicação qualificada, limitado a 15.', fontSize: 7.8, color: C.mid, lineHeight: 1.35, margin: [0, 0, 60, 0] }
+        { text: 'Pagamento da implementação em até 10x sem juros, com desconto decrescente: 10% em 1x, 9% em 2x, 8% em 3x e assim por diante, até 1% em 10x. Cashback por indicações: 1% de desconto para cada indicação qualificada, limitado a 15.', fontSize: 7.8, color: C.mid, lineHeight: 1.35, margin: [0, 0, 60, 0] }
       ], margin: [0, 0, 0, 18]
     });
 
@@ -1441,7 +1466,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     if (limpo(c.email)) p['E-mail'] = { email: limpo(c.email) };
     if (limpo(c.telefone)) p['Telefone'] = { phone_number: limpo(c.telefone) };
     if (RULES.formas.indexOf(st.pag.forma) >= 0) p['Forma de pagamento da implementação'] = { select: { name: st.pag.forma } };
-    if (RULES.parcelas[st.pag.parcelas] != null) p['Parcelamento da implementação'] = { select: { name: st.pag.parcelas } };
+    p['Parcelamento da implementação'] = { select: { name: r.parcelas } };
     texto('Consultor responsável', c.consultor);
     if (limpo(c.consultorEmail)) p['E-mail do consultor'] = { email: limpo(c.consultorEmail) };
     texto('Contato do consultor', c.contato);
@@ -1461,22 +1486,23 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     var h = function (t) { return bloco('heading_2', t); }, li = function (t) { return bloco('bulleted_list_item', t); };
     var cel = function (t) { return [{ type: 'text', text: { content: limpo(t).slice(0, 1900) } }]; };
     var linhaTab = function (cs) { return { object: 'block', type: 'table_row', table_row: { cells: cs.map(cel) } }; };
-    var valor = function (v) { return v ? brl(v) : '–'; };
+    var valor = function (v, moeda) { return v ? (moeda ? usd(v) : brl(v)) : '–'; };
     var frase = limpo(pagamentoFrase(st, tot));
     var filhos = [h('Resumo'),
       li('Proposta ' + (numero ? 'nº ' + numero + ', ' : '') + 'de ' + dataBR(r.data) + ', válida até ' + dataBR(r.validade)),
       li('Implementação: ' + (tot.renovacao ? 'isenta (renovação de contrato)' : brl(tot.setupFinal) + (frase ? ' (' + frase + ')' : ''))),
-      li('Mensalidade: ' + brl(tot.mensal)),
-      h('Soluções da proposta')];
+      li('Mensalidade: ' + brl(tot.mensal))]
+      .concat(tot.usdSetup || tot.usdMensal ? [li('Em dólar, fora dos totais em reais: implementação ' + usd(tot.usdSetupFinal) + '; mensalidade ' + usd(tot.usdMensal))] : [])
+      .concat([h('Soluções da proposta')]);
     var linhas = [linhaTab(['Empresa', 'Serviço', 'Implementação', 'Mensalidade'])];
     r.bus.forEach(function (b) {
       b.lines.forEach(function (l) {
         var semValor = !l.setup && !l.mensal, extra = l.mensalText || '';
-        var mensal = l.mensal ? brl(l.mensal) + (extra ? (/^\+/.test(extra) ? ' ' : ' · ') + extra : '') : extra;
-        linhas.push(linhaTab([b.name, l.label, semValor && l.rotulo ? l.rotulo : valor(l.setup), mensal || '–']));
+        var mensal = l.mensal ? (l.moeda ? usd(l.mensal) : brl(l.mensal)) + (extra ? (/^\+/.test(extra) ? ' ' : ' · ') + extra : '') : extra;
+        linhas.push(linhaTab([b.name, l.label, semValor && l.rotulo ? l.rotulo : valor(l.setup, l.moeda), mensal || '–']));
       });
     });
-    /* O Notion aceita até 100 blocos por lista: uma proposta com tudo marcado cabe (72 produtos + 11 A&D + 4 outros + cabeçalho = 88). */
+    /* O Notion aceita até 100 blocos por lista: uma proposta com tudo marcado cabe (73 produtos + 12 A&D + 4 outros + cabeçalho = 90). */
     filhos.push({ object: 'block', type: 'table', table: { table_width: 4, has_column_header: true, has_row_header: false, children: linhas.slice(0, 100) } });
     if (r.variaveis.length) {
       filhos.push(h('Honorários variáveis'));
@@ -1523,7 +1549,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     } catch (e) { return null; }
   }
 
-  root.LudoCore = { RULES: RULES, CATALOG: CATALOG, FONTS: FONTS, defaultState: defaultState, compute: compute, buildDoc: buildDoc, eachItem: eachItem, brl: brl, brl0: brl0, pct: pct, pctAuto: pctAuto, dataBR: dataBR, multiFat: multiFat, contarItens: contarItens, docTipo: docTipo, docFormatado: docFormatado, docValido: docValido, telFormatado: telFormatado, logoSvg: logoSvg, naoSelecionados: naoSelecionados, pagamentoFrase: pagamentoFrase, temRating: temRating, ratingAtual: ratingAtual, emailValido: emailValido, emailDaEmpresa: emailDaEmpresa, primeiroNome: primeiroNome, mensagemEmail: mensagemEmail, notionApi: notionApi, pedidoEnvio: pedidoEnvio, estadoParaLink: estadoParaLink, estadoDoLink: estadoDoLink, outrosValidos: outrosValidos, percentual: percentual };
+  root.LudoCore = { RULES: RULES, CATALOG: CATALOG, FONTS: FONTS, defaultState: defaultState, compute: compute, buildDoc: buildDoc, eachItem: eachItem, brl: brl, brl0: brl0, pct: pct, pctAuto: pctAuto, dataBR: dataBR, multiFat: multiFat, contarItens: contarItens, docTipo: docTipo, docFormatado: docFormatado, docValido: docValido, telFormatado: telFormatado, logoSvg: logoSvg, naoSelecionados: naoSelecionados, pagamentoFrase: pagamentoFrase, temRating: temRating, ratingAtual: ratingAtual, emailValido: emailValido, emailDaEmpresa: emailDaEmpresa, primeiroNome: primeiroNome, mensagemEmail: mensagemEmail, notionApi: notionApi, pedidoEnvio: pedidoEnvio, estadoParaLink: estadoParaLink, estadoDoLink: estadoDoLink, outrosValidos: outrosValidos, percentual: percentual, usd: usd, mensalFrase: mensalFrase };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1566,6 +1592,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       else base[k] = salvo[k];
     });
     base.outros = base.outros.filter(function (o) { return o && typeof o === 'object'; }).slice(0, L.RULES.maxOutros);
+    /* Rascunho-14: o parcelamento vai de 1x a 10x. Um rascunho antigo em 12x passa para o padrão. */
+    if (L.RULES.parcelas[base.pag.parcelas] == null) base.pag.parcelas = L.RULES.parcelaPadrao;
     base.exemplo = !!salvo.exemplo;
     return base;
   }
@@ -1599,9 +1627,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     return isFinite(n) ? n : 0;
   }
   var fmtNum = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
-  function moneyField(id, attrs, rotulo) {
+  function moneyField(id, attrs, rotulo, moeda) {
     var input = el('input', Object.assign({ type: 'text', inputmode: 'decimal', id: id, 'data-kind': 'money', 'aria-label': rotulo }, attrs));
-    return el('span', { class: 'money' }, el('span', { text: 'R$', 'aria-hidden': 'true' }), input);
+    return el('span', { class: 'money' }, el('span', { text: moeda || 'R$', 'aria-hidden': 'true' }), input);
   }
   function toast(msg) {
     var t = $('#toast'); t.textContent = msg; t.hidden = false;
@@ -1623,6 +1651,8 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     /* Logo vetorial: o mesmo desenho usado no PDF. */
     try { $('#marca').append(document.importNode(new DOMParser().parseFromString(L.logoSvg('currentColor'), 'image/svg+xml').documentElement, true)); } catch (e) { $('#marca').textContent = 'Ludo'; }
     L.RULES.formas.forEach(function (k) { $('#pg-forma').append(el('option', { value: k, text: k })); });
+    /* Parcelamento da implementação: as opções e os descontos vêm da tabela de regras. */
+    Object.keys(L.RULES.parcelas).forEach(function (k) { $('#pg-parcelas').append(el('option', { value: k, text: k + ' (' + L.pctAuto(L.RULES.parcelas[k]) + ' de desconto)' })); });
 
     var host = $('#bus');
     L.CATALOG.forEach(function (bu) {
@@ -1687,9 +1717,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
           if (it.calc && it.calc.type === 'consult') {
             /* Produto "Sob consulta": o valor combinado pode ser informado. Em branco, a proposta continua com "Sob consulta". */
             var ms = 'ms-' + slug(it.id), mm = 'mm-' + slug(it.id);
-            campos.push([el('label', { for: ms, text: 'Implementação' }), moneyField(ms, { 'data-map': 'manualSetup', 'data-key': it.id, 'data-vazio': '1', placeholder: 'Sob consulta' }, 'Implementação de ' + it.label)]);
-            campos.push([el('label', { for: mm, text: 'Mensalidade' }), moneyField(mm, { 'data-map': 'manualMensal', 'data-key': it.id, 'data-vazio': '1', placeholder: 'Sob consulta' }, 'Mensalidade de ' + it.label)]);
-            ajuda = 'Em branco, a proposta mostra "Sob consulta". O valor digitado entra como está, sem rating e sem descontos.';
+            campos.push([el('label', { for: ms, text: 'Implementação' }), moneyField(ms, { 'data-map': 'manualSetup', 'data-key': it.id, 'data-vazio': '1', placeholder: 'Sob consulta' }, 'Implementação de ' + it.label, g.moeda)]);
+            campos.push([el('label', { for: mm, text: 'Mensalidade' }), moneyField(mm, { 'data-map': 'manualMensal', 'data-key': it.id, 'data-vazio': '1', placeholder: 'Sob consulta' }, 'Mensalidade de ' + it.label, g.moeda)]);
+            ajuda = g.moeda ? 'Em branco, a proposta mostra "Sob consulta". O valor é em dólar (US$): entra como digitado e fica fora dos totais em reais.' : 'Em branco, a proposta mostra "Sob consulta". O valor digitado entra como está, sem rating e sem descontos.';
           }
           if (it.pctCampo) {
             var pid = 'pc-' + slug(it.id);
@@ -1787,8 +1817,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   function precoTxt(r, it) {
     var out = [];
     if (r.rotulo != null && !r.setup && !r.mensal) { out.push(el('b', { text: r.rotulo || 'Conforme contrato' })); return out; }
-    out.push(el('b', { text: r.setup ? L.brl(r.setup) : (r.mensal ? '' : L.brl(0)) }));
-    if (r.mensal) out.push(el('span', { text: L.brl(r.mensal) + '/mês' }));
+    var f = r.moeda ? L.usd : L.brl;   /* V185: os produtos da Ludo Offshore são cotados em dólar */
+    out.push(el('b', { text: r.setup ? f(r.setup) : (r.mensal ? '' : f(0)) }));
+    if (r.mensal) out.push(el('span', { text: f(r.mensal) + '/mês' }));
     if (it && it.mensalText) out.push(el('span', { text: it.mensalText }));
     return out;
   }
@@ -1817,7 +1848,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       var det = document.querySelector('details[data-bu="' + bu.id + '"]');
       det.classList.toggle('has', !!b);
       if (!b) sum.textContent = 'Não incluída';
-      else sum.textContent = (b.count === 1 ? '1 item' : b.count + ' itens') + ' · ' + (b.setup || b.mensal ? [b.setup ? L.brl(b.setup) : '', b.mensal ? L.brl(b.mensal) + '/mês' : ''].filter(Boolean).join(' + ') : (b.rotulo || L.brl(0)));
+      else sum.textContent = (b.count === 1 ? '1 item' : b.count + ' itens') + ' · ' + (b.setup || b.mensal || b.usdSetup || b.usdMensal ? [b.setup ? L.brl(b.setup) : '', b.usdSetup ? L.usd(b.usdSetup) : '', b.mensal ? L.brl(b.mensal) + '/mês' : '', b.usdMensal ? L.usd(b.usdMensal) + '/mês' : ''].filter(Boolean).join(' + ') : (b.rotulo || L.brl(0)));
     });
     $('#c-itens').textContent = String(r.itens);
     $('#c-qtd').textContent = L.pctAuto(r.descQtd);
@@ -1826,6 +1857,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     var frase = L.pagamentoFrase(state, tot);
     $('#t-setup-s').textContent = frase.trim() ? frase : ' ';
     $('#t-mensal').textContent = L.brl(tot.mensal);
+    $('#t-mensal-s').textContent = L.mensalFrase(tot);
     $('#t-ano').textContent = L.brl(tot.ano1);
     caberTotais();
     $('#arquivo').textContent = r.arquivo;
