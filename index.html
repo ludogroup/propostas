@@ -632,10 +632,13 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
             'Definição da estratégia para sucessão e proteção patrimonial (doação, testamento, holding, offshore, entre outros).' ] }
         ] },
         { title: 'Assessoria jurídica', rk: 'law.assessoria', items: [
+          /* V185 (releitura de 01/12/2026): o Personal Lawyer subiu para o início do grupo (linha 782) e deixou de ser só implementação.
+             Agora tem mensalidade (G782 = 500 x quantidade x rating) e implementação de 1,5 x a mensalidade (F782 = G782*1,5).
+             Veio da frente XII na V183; o id antigo foi mantido. Na planilha o texto começa com "Seviço"; aqui, "Serviço". */
+          { id: 'multi.lawyer', rk: 'multi', label: 'Personal Lawyer (advogado)', note: 'Serviço consultivo, suporte a negociação, intermediação e tramitação de atividades jurídicas.', qty: { def: 10 }, calc: unit(500, 1.5) },
           { id: 'law.mapeamento', label: 'Mapeamento e análise de riscos e passivos jurídicos do CPF ou CNPJ (diretos e indiretos)', guia: 'Levantamento de processos, pendências e restrições ligados ao CPF ou CNPJ, com análise dos riscos.', qty: { def: 10 }, calc: oneoff(270) },
-          /* V183: Monitoramento (linha 784) e Personal Lawyer (linha 785) vieram da frente XII; os ids antigos foram mantidos. */
+          /* V183: o Monitoramento (hoje linha 784) veio da frente XII; o id antigo foi mantido. */
           { id: 'multi.monitor', rk: 'multi', label: 'Monitoramento e acompanhamento de processos, CPF, CNPJ e score bancário', guia: 'Acompanhamento de processos, da situação do CPF e do CNPJ e do score bancário.', qty: { def: 1 }, calc: oneoff(47) },
-          { id: 'multi.lawyer', rk: 'multi', label: 'Personal Lawyer (advogado)', note: 'Negociação, intermediação e tramitação da execução de dívidas entre as partes.', qty: { def: 10 }, calc: oneoff(500) },
           { id: 'law.consulta', label: 'Reunião de consulta jurídica', guia: 'Reunião com advogado para orientação jurídica sobre um tema específico.', qty: { def: 10 }, calc: oneoff(470) },
           { id: 'law.contratos', label: 'Análise de contratos e minutas', guia: 'Revisão jurídica de contratos e minutas, com apontamento de riscos e ajustes.', qty: { def: 5 }, calc: oneoff(570) },
           { id: 'law.elaboracao', label: 'Elaboração de contratos e minutas', guia: 'Redação de contratos e minutas sob medida.', qty: { def: 1 }, calc: oneoff(970) }
