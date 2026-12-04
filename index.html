@@ -425,9 +425,12 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       /* registroDownload: com true, "Baixar PDF" só entrega o arquivo depois de registrar a proposta no Notion.
          Com false (saída de emergência, se o servidor ficar fora do ar), o PDF é baixado direto, sem registro e sem os dados para revisão. */
       registroDownload: true,
-      /* selo: liga os dados para revisão dentro do PDF. Desligado em 04/12/2026 até a chave própria do servidor entrar no ar:
-         a primeira versão cifrava os dados com o código da equipe, e um PDF nas mãos de terceiros permitiria testar códigos fora do servidor. */
-      selo: false,
+      /* selo: liga os dados para revisão dentro do PDF. Eles são cifrados com uma chave própria, que fica guardada no servidor de registro
+         e só é entregue a quem informa o código da equipe. seloKid diz qual chave do servidor é usada nos PDFs novos.
+         O código da equipe não entra na cifra: um PDF nas mãos de terceiros não serve para testar códigos fora do servidor.
+         Com false, os PDFs saem sem esses dados. */
+      selo: true,
+      seloKid: 'k1',
       web: 'https://ludogroup.github.io/propostas/',
       notionBanco: 'https://app.notion.com/p/42458512ccb1813eb942de92891323df',
       notionNome: 'Propostas enviadas'
@@ -1605,11 +1608,12 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   }
 
   /* ---------- Dados da proposta dentro do PDF (Rascunho-15: revisão a partir da proposta anterior) ----------
-     O PDF baixado ou enviado leva, nas propriedades do arquivo, os dados do formulário cifrados com o código da equipe:
-     AES-GCM de 256 bits, com a chave derivada do código por PBKDF2-SHA-256. Sem o código não dá para ler nada:
-     o rating e os outros dados de uso interno não ficam à vista de quem recebe a proposta.
-     A plataforma lê esses dados quando o PDF é enviado no campo "Proposta anterior". */
-  var SELO = { chave: 'LudoProposta', versao: 'v1', iteracoes: 150000 };
+     O PDF baixado ou enviado leva, nas propriedades do arquivo, os dados do formulário cifrados (AES-GCM de 256 bits).
+     A chave é aleatória e fica no servidor de registro, que só a entrega a quem informa o código da equipe.
+     O código da equipe não entra na cifra: quem recebe o PDF não tem como usar o arquivo para descobrir o código,
+     e o rating e os outros dados de uso interno não ficam à vista.
+     A plataforma lê esses dados quando o PDF é escolhido no campo "Proposta anterior". */
+  var SELO = { chave: 'LudoProposta', versao: 'v2' };
   function cripto() {
     var c = (typeof root.crypto !== 'undefined' && root.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
     return c && c.subtle && typeof c.getRandomValues === 'function' && typeof TextEncoder === 'function' ? c : null;
@@ -1624,32 +1628,38 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     return u;
   }
-  function codigoLimpo(c) { return limpo(c).toUpperCase(); }
-  function chaveDoCodigo(c, codigo, sal) {
-    return c.subtle.importKey('raw', new TextEncoder().encode(codigoLimpo(codigo)), 'PBKDF2', false, ['deriveKey']).then(function (k) {
-      return c.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: SELO.iteracoes, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-    });
+  /* Pedido da chave ao servidor de registro: o mesmo endereço do registro de download, sem os dados da proposta. */
+  function pedidoChave(codigo, kid, agora) {
+    return { v: '1', acao: 'chave', codigo: limpo(codigo), kid: limpo(kid), ts: String(Math.floor((agora == null ? Date.now() : agora) / 1000)) };
   }
-  function temSelo(texto) { return typeof texto === 'string' && /^v1\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{24,}$/.test(texto); }
-  /* Cifra os dados do formulário. Promise com o texto que vai no PDF, ou com '' quando o navegador não tem como cifrar (o PDF sai sem os dados). */
-  function selar(st, codigo, agora) {
+  function kidValido(kid) { return typeof kid === 'string' && /^[A-Za-z0-9]{1,12}$/.test(kid); }
+  /* Chave de 32 bytes, escrita em base64 para endereços (43 caracteres). */
+  function chaveValida(ch) { return typeof ch === 'string' && /^[A-Za-z0-9_-]{43}$/.test(ch); }
+  function temSelo(texto) { return typeof texto === 'string' && /^v2\.[A-Za-z0-9]{1,12}\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{24,}$/.test(texto); }
+  /* Qual chave do servidor protege o texto ('' quando o texto não é da plataforma). */
+  function kidDoSelo(texto) { return temSelo(texto) ? texto.split('.')[1] : ''; }
+  function chaveAes(c, chave) { return c.subtle.importKey('raw', b64Bytes(chave), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); }
+  /* O nome da chave entra na conferência da cifra: trocar o nome no texto invalida a leitura. */
+  function rotuloDoSelo(kid) { return new TextEncoder().encode(SELO.chave + '.' + SELO.versao + '.' + kid); }
+  /* Cifra os dados do formulário. Promise com o texto que vai no PDF, ou com '' quando não dá para cifrar (o PDF sai sem os dados). */
+  function selar(st, chave, kid, agora) {
     var c = cripto();
-    if (!RULES.envio.selo || !c || !codigoLimpo(codigo)) return Promise.resolve('');
+    if (!RULES.envio.selo || !c || !chaveValida(chave) || !kidValido(kid)) return Promise.resolve('');
     try {
-      var sal = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
-      var dados = new TextEncoder().encode(JSON.stringify({ v: 1, tabela: RULES.versao, em: new Date(agora == null ? Date.now() : agora).toISOString(), estado: st }));
-      return chaveDoCodigo(c, codigo, sal).then(function (k) { return c.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, dados); })
-        .then(function (ct) { return [SELO.versao, bytesB64(sal), bytesB64(iv), bytesB64(new Uint8Array(ct))].join('.'); })
+      var iv = c.getRandomValues(new Uint8Array(12));
+      var dados = new TextEncoder().encode(JSON.stringify({ v: 2, tabela: RULES.versao, em: new Date(agora == null ? Date.now() : agora).toISOString(), estado: st }));
+      return chaveAes(c, chave).then(function (k) { return c.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: rotuloDoSelo(kid) }, k, dados); })
+        .then(function (ct) { return [SELO.versao, kid, bytesB64(iv), bytesB64(new Uint8Array(ct))].join('.'); })
         .catch(function () { return ''; });
     } catch (e) { return Promise.resolve(''); }
   }
-  /* Abre os dados guardados no PDF. Promise com { tabela, em, estado }, ou com null: código errado, texto alterado ou formato desconhecido. */
-  function abrirSelo(texto, codigo) {
+  /* Abre os dados guardados no PDF. Promise com { tabela, em, estado }, ou com null: chave errada, texto alterado ou formato desconhecido. */
+  function abrirSelo(texto, chave) {
     var c = cripto();
-    if (!c || !temSelo(texto) || !codigoLimpo(codigo)) return Promise.resolve(null);
+    if (!c || !temSelo(texto) || !chaveValida(chave)) return Promise.resolve(null);
     try {
-      var p = texto.split('.'), sal = b64Bytes(p[1]), iv = b64Bytes(p[2]), ct = b64Bytes(p[3]);
-      return chaveDoCodigo(c, codigo, sal).then(function (k) { return c.subtle.decrypt({ name: 'AES-GCM', iv: iv }, k, ct); })
+      var p = texto.split('.'), iv = b64Bytes(p[2]), ct = b64Bytes(p[3]);
+      return chaveAes(c, chave).then(function (k) { return c.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: rotuloDoSelo(p[1]) }, k, ct); })
         .then(function (buf) {
           var o = JSON.parse(new TextDecoder().decode(buf));
           return o && typeof o === 'object' && o.estado && typeof o.estado === 'object' && !Array.isArray(o.estado) && o.estado.cliente && typeof o.estado.cliente === 'object' ? o : null;
@@ -1680,7 +1690,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     } catch (e) { return null; }
   }
 
-  root.LudoCore = { RULES: RULES, CATALOG: CATALOG, FONTS: FONTS, defaultState: defaultState, compute: compute, buildDoc: buildDoc, eachItem: eachItem, brl: brl, brl0: brl0, pct: pct, pctAuto: pctAuto, pctQtd: pctQtd, SELO: SELO, selar: selar, abrirSelo: abrirSelo, temSelo: temSelo, pedidoRegistro: pedidoRegistro, dataBR: dataBR, multiFat: multiFat, contarItens: contarItens, docTipo: docTipo, docFormatado: docFormatado, docValido: docValido, telFormatado: telFormatado, logoSvg: logoSvg, naoSelecionados: naoSelecionados, pagamentoFrase: pagamentoFrase, temRating: temRating, ratingAtual: ratingAtual, emailValido: emailValido, emailDaEmpresa: emailDaEmpresa, primeiroNome: primeiroNome, mensagemEmail: mensagemEmail, notionApi: notionApi, pedidoEnvio: pedidoEnvio, estadoParaLink: estadoParaLink, estadoDoLink: estadoDoLink, outrosValidos: outrosValidos, percentual: percentual, usd: usd, brlCot: brlCot, mensalFrase: mensalFrase };
+  root.LudoCore = { RULES: RULES, CATALOG: CATALOG, FONTS: FONTS, defaultState: defaultState, compute: compute, buildDoc: buildDoc, eachItem: eachItem, brl: brl, brl0: brl0, pct: pct, pctAuto: pctAuto, pctQtd: pctQtd, SELO: SELO, selar: selar, abrirSelo: abrirSelo, temSelo: temSelo, kidDoSelo: kidDoSelo, chaveValida: chaveValida, pedidoChave: pedidoChave, pedidoRegistro: pedidoRegistro, dataBR: dataBR, multiFat: multiFat, contarItens: contarItens, docTipo: docTipo, docFormatado: docFormatado, docValido: docValido, telFormatado: telFormatado, logoSvg: logoSvg, naoSelecionados: naoSelecionados, pagamentoFrase: pagamentoFrase, temRating: temRating, ratingAtual: ratingAtual, emailValido: emailValido, emailDaEmpresa: emailDaEmpresa, primeiroNome: primeiroNome, mensagemEmail: mensagemEmail, notionApi: notionApi, pedidoEnvio: pedidoEnvio, estadoParaLink: estadoParaLink, estadoDoLink: estadoDoLink, outrosValidos: outrosValidos, percentual: percentual, usd: usd, brlCot: brlCot, mensalFrase: mensalFrase };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2158,6 +2168,31 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   function lerCodigo() { try { return window.localStorage.getItem(KEY_COD) || ''; } catch (e) { return ''; } }
   function guardarCodigo(c) { try { if (c) window.localStorage.setItem(KEY_COD, c); else window.localStorage.removeItem(KEY_COD); } catch (e) { /* sem armazenamento: o código é pedido de novo */ } }
 
+  /* Chave dos dados para revisão que vão dentro do PDF (Rascunho-15). Ela fica no servidor de registro, que só a entrega a quem informa
+     o código da equipe; depois da primeira vez, fica guardada neste aparelho. O código da equipe não entra na cifra. */
+  var KEY_SELO = 'ludo-propostas-selo-v1';
+  function lerChaves() { try { var m = JSON.parse(window.localStorage.getItem(KEY_SELO) || '{}'); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } }
+  function lerChave(kid) { var ch = lerChaves()[kid]; return L.chaveValida(ch) ? ch : ''; }
+  function guardarChave(kid, ch) {
+    try { var m = lerChaves(); if (ch) m[kid] = ch; else delete m[kid]; window.localStorage.setItem(KEY_SELO, JSON.stringify(m)); } catch (e) { /* sem armazenamento: a chave é pedida de novo ao servidor */ }
+  }
+  /* Promise com { chave } ou com { erro }: 'codigo' (código recusado), 'chave' (o servidor não tem essa chave), 'expirado' (relógio do aparelho) ou 'servidor' (sem resposta clara). Nunca rejeita. */
+  function obterChave(codigo, kid, sinal) {
+    var guardada = lerChave(kid);
+    if (guardada) return Promise.resolve({ chave: guardada });
+    if (typeof window.fetch !== 'function' || typeof window.URLSearchParams !== 'function') return Promise.resolve({ erro: 'servidor' });
+    return window.fetch(ENV.webhookBaixar, { method: 'POST', body: new window.URLSearchParams(L.pedidoChave(codigo, kid)), signal: sinal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (res) { return res.text(); })
+      .then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { /* resposta fora do combinado */ }
+        if (j && j.ok === true && L.chaveValida(j.chave)) { guardarChave(kid, j.chave); return { chave: j.chave }; }
+        if (j && j.ok === false && (j.erro === 'codigo' || j.erro === 'chave' || j.erro === 'expirado')) return { erro: j.erro };
+        return { erro: 'servidor' };
+      }, function () { return { erro: 'servidor' }; });
+  }
+  /* Chave para cifrar um PDF novo. Com os dados para revisão desligados, nada é pedido ao servidor. */
+  function chaveParaSelar(codigo, sinal) { return ENV.selo ? obterChave(codigo, ENV.seloKid, sinal) : Promise.resolve({ erro: 'desligado' }); }
+
   /* Memória local (só neste navegador) do que já foi enviado, para avisar antes de um segundo envio da mesma proposta. */
   function chaveEnvio(ctx) { return ctx.arquivo + '|' + ctx.para.toLowerCase(); }
   function lerEnvios() { try { var m = JSON.parse(window.localStorage.getItem(KEY_ENVIOS) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }
@@ -2288,9 +2323,10 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     var ctrl = typeof window.AbortController === 'function' ? new window.AbortController() : null;
     var prazo = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 90000);
     var fim = function () { window.clearTimeout(prazo); ocupado = false; };
-    /* Rascunho-15: o PDF enviado leva os dados do formulário cifrados com o código da equipe, para servir de base a uma revisão.
-       Se o navegador não consegue cifrar ou refazer o PDF, segue o PDF já conferido, sem esses dados. */
-    L.selar(ctx.st, codigo).then(function (selo) { return selo ? gerarBufferDe(ctx.st, ctx.r, selo) : ctx.buf; })
+    /* Rascunho-15: o PDF enviado leva os dados do formulário cifrados, para servir de base a uma revisão. A chave vem do servidor de registro
+       (só na primeira vez em cada aparelho). Sem a chave, ou se o navegador não consegue cifrar ou refazer o PDF, segue o PDF já conferido, sem esses dados. */
+    chaveParaSelar(codigo, ctrl ? ctrl.signal : undefined).then(function (k) { return k.chave ? L.selar(ctx.st, k.chave, ENV.seloKid) : ''; })
+      .then(function (selo) { return selo ? gerarBufferDe(ctx.st, ctx.r, selo) : ctx.buf; })
       .then(function (buf) { return buf; }, function (e) { if (window.console) console.error(e); return ctx.buf; })
       .then(function (buf) {
         var pedido = L.pedidoEnvio(ctx.st, ctx.r, base64(buf), codigo);
@@ -2363,7 +2399,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
      Na versão web, o botão "Baixar PDF" registra a proposta no Notion pelo servidor (status "Baixada") e só então entrega o arquivo.
      O código da equipe é pedido na primeira vez em cada aparelho, como no envio. Se o registro não acontece, o PDF não é baixado.
      Dentro do Claude a página não alcança o servidor: lá o botão abre esta mesma proposta na versão web, já no download.
-     O PDF baixado leva os dados do formulário cifrados com o código da equipe, para servir de base a uma revisão. */
+     O PDF baixado leva os dados do formulário cifrados, para servir de base a uma revisão. */
   function campoCodigo(guardado, erro, aoEnter, ajuda) {
     var cod = el('input', { type: guardado ? 'password' : 'text', id: 'dlg-cod', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '40', 'aria-describedby': 'dlg-cod-h', 'aria-invalid': erro ? 'true' : null });
     cod.value = guardado || '';
@@ -2426,7 +2462,12 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     var ctrl = typeof window.AbortController === 'function' ? new window.AbortController() : null;
     var prazo = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
     var fim = function () { window.clearTimeout(prazo); ocupado = false; };
-    L.selar(ctx.st, codigo).then(function (selo) { return gerarBufferDe(ctx.st, ctx.r, selo); }).then(function (buf) {
+    chaveParaSelar(codigo, ctrl ? ctrl.signal : undefined).then(function (k) {
+      /* O servidor confere o código antes de entregar a chave: com o código recusado, nada é registrado nem baixado. */
+      if (k.erro === 'codigo') { fim(); guardarCodigo(''); ctx.codigo = ''; telaCodigoBaixar(ctx, 'Código da equipe incorreto. O PDF não foi baixado. Confira o código e digite de novo.'); return null; }
+      return L.selar(ctx.st, k.chave || '', ENV.seloKid).then(function (selo) { ctx.comDados = !!selo; return gerarBufferDe(ctx.st, ctx.r, selo); });
+    }).then(function (buf) {
+      if (!buf) return;
       ctx.buf = buf;
       return window.fetch(ENV.webhookBaixar, { method: 'POST', body: new window.URLSearchParams(L.pedidoRegistro(ctx.st, ctx.r, codigo)), signal: ctrl ? ctrl.signal : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' })
         .then(function (res) { return res.text().then(function (t) { return { status: res.status, texto: t }; }); })
@@ -2469,13 +2510,15 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     dlgMostrar('PDF baixado', [
       par('O arquivo ' + ctx.arquivo + ' foi baixado e a proposta foi registrada no banco "' + ENV.notionNome + '" do Notion, com o status "Baixada".'),
       par('Se o download não começou, use o botão "Baixar de novo".', 'dlg-note'),
+      ENV.selo && !ctx.comDados ? par('Este PDF saiu sem os dados para revisão: o servidor não entregou a chave agora. Como proposta, ele vale normalmente.', 'dlg-note') : null,
       el('p', { class: 'dlg-links' }, elo(j.url, 'Abrir o registro no Notion') || elo(ENV.notionBanco, 'Abrir o banco no Notion'))
     ], [ctx.url ? el('a', { href: ctx.url, download: ctx.arquivo, class: 'btn', id: 'dlg-de-novo', text: 'Baixar de novo' }) : null, botao('Fechar', 'primary', dlgFechar, true)]);
   }
 
   /* ---------- Revisão a partir da proposta anterior (Rascunho-15) ----------
-     O PDF baixado ou enviado pela plataforma leva os dados do formulário cifrados com o código da equipe. Aqui a página lê o PDF escolhido,
-     abre esses dados e monta o formulário para a revisão seguinte. A leitura é feita neste aparelho: o arquivo não é enviado a lugar nenhum. */
+     O PDF baixado ou enviado pela plataforma leva os dados do formulário cifrados. Aqui a página lê o PDF escolhido, abre esses dados
+     e monta o formulário para a revisão seguinte. A leitura é feita neste aparelho: o arquivo não é enviado a lugar nenhum.
+     A chave que abre os dados vem do servidor de registro, que confere o código da equipe (na primeira vez em cada aparelho). */
   function lerSeloDoPdf(file) {
     return new Promise(function (ok, erro) {
       var fr = new window.FileReader();
@@ -2494,6 +2537,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   }
   function revisarArquivo(file) {
     if (!file || ocupado) return;
+    if (noClaude()) { telaRevisaoWeb(); return; }
     if (!window.pdfjsLib) { toast('O leitor de PDF não carregou. Recarregue a página e tente de novo.'); return; }
     var ctx = ctxEnvio = { tipo: 'revisar', nome: limpa(file.name) || 'arquivo.pdf' };
     if (file.size > 20 * 1024 * 1024) { telaRevisaoErro(ctx, 'O arquivo é grande demais para ser uma proposta da plataforma.'); return; }
@@ -2501,13 +2545,23 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     lerSeloDoPdf(file).then(function (selo) {
       if (ctxEnvio !== ctx) return;
       if (!L.temSelo(selo)) { telaRevisaoSemDados(ctx); return; }
-      ctx.selo = selo;
-      var guardado = lerCodigo();
-      if (guardado) abrirRevisao(ctx, guardado); else telaCodigoRevisao(ctx);
+      ctx.selo = selo; ctx.kid = L.kidDoSelo(selo);
+      var chave = lerChave(ctx.kid), guardado = lerCodigo();
+      if (chave) abrirComChave(ctx, chave, true);
+      else if (guardado) buscarChaveRevisao(ctx, guardado, true);
+      else telaCodigoRevisao(ctx);
     }, function (e) {
       if (window.console) console.error(e);
       if (ctxEnvio === ctx) telaRevisaoErro(ctx, 'Não foi possível ler este arquivo. Escolha o PDF de uma proposta gerada por esta plataforma.');
     });
+  }
+  /* Dentro do Claude a página não alcança o servidor que guarda a chave: a revisão é feita na versão web. */
+  function telaRevisaoWeb() {
+    dlgMostrar('Revisar pela versão web', [
+      par('A leitura da proposta anterior é feita pela versão web da plataforma: os dados do PDF só abrem com a chave guardada no servidor, que esta página não alcança de dentro do Claude.'),
+      el('p', { class: 'dlg-links' }, elo(ENV.web, 'Abrir a versão web', 'btn primary')),
+      par('Lá, escolha o PDF no mesmo campo, "Proposta anterior".', 'dlg-note')
+    ], [botao('Fechar', '', dlgFechar, true)]);
   }
   function telaRevisaoErro(ctx, texto) { dlgMostrar('Proposta anterior', [par(texto, 'dlg-warn')], [botao('Fechar', 'primary', dlgFechar, true)]); }
   function telaRevisaoSemDados(ctx) {
@@ -2517,20 +2571,57 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
     ], [botao('Fechar', 'primary', dlgFechar, true)]);
   }
   function telaCodigoRevisao(ctx, erro) {
-    var c = campoCodigo('', erro, function () { abrirRevisao(ctx); }, 'Os dados da proposta ficam protegidos pelo código da equipe.');
+    var c = campoCodigo('', erro, function () { abrirRevisao(ctx); }, 'A chave que abre os dados da proposta só é entregue a quem tem o código da equipe.');
     dlgMostrar('Proposta anterior', [par('Para abrir os dados do arquivo ' + ctx.nome + ', informe o código da equipe.'), c.bloco],
       [botao('Cancelar', '', dlgFechar), botao('Abrir', 'primary', function () { abrirRevisao(ctx); })]);
     c.input.focus();
   }
-  function abrirRevisao(ctx, guardado) {
+  function abrirRevisao(ctx) {
     if (ctxEnvio !== ctx) return;
-    var campo = $('#dlg-cod'), codigo = limpa(guardado || (campo ? campo.value : '')).toUpperCase();
+    var campo = $('#dlg-cod'), codigo = limpa(campo ? campo.value : '').toUpperCase();
     if (!codigo) { telaCodigoRevisao(ctx, 'Digite o código da equipe.'); return; }
-    L.abrirSelo(ctx.selo, codigo).then(function (o) {
+    buscarChaveRevisao(ctx, codigo, false);
+  }
+  /* Busca a chave no servidor com o código (o guardado no aparelho ou o digitado agora) e abre os dados. */
+  function buscarChaveRevisao(ctx, codigo, eraGuardado) {
+    if (ctxEnvio !== ctx) return;
+    if (window.navigator && window.navigator.onLine === false) { telaRevisaoFalha(ctx, codigo, eraGuardado, 'Este aparelho está sem internet. Para abrir os dados do arquivo pela primeira vez, a página precisa buscar a chave no servidor.'); return; }
+    dlgMostrar('Proposta anterior', [par('Buscando no servidor a chave que abre os dados do arquivo ' + ctx.nome + '.', 'dlg-note'),
+      el('p', { class: 'sr', role: 'status', text: 'Buscando a chave no servidor.' })], [botao('Cancelar', '', dlgFechar, true)]);
+    var ctrl = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+    var prazo = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    obterChave(codigo, ctx.kid, ctrl ? ctrl.signal : undefined).then(function (k) {
+      window.clearTimeout(prazo);
       if (ctxEnvio !== ctx) return;
-      if (!o) { telaCodigoRevisao(ctx, guardado ? 'O código guardado neste aparelho não abre esta proposta. Digite o código da equipe usado quando ela foi gerada.' : 'Este código não abre a proposta. Confira o código e digite de novo.'); return; }
-      if (!guardado) ctx.codigoDigitado = codigo;
-      telaConfirmarRevisao(ctx, o);
+      /* O servidor só entrega a chave com o código certo: o código digitado agora fica guardado neste aparelho, como no envio. */
+      if (k.chave) { if (!eraGuardado) guardarCodigo(codigo); abrirComChave(ctx, k.chave, false); return; }
+      if (k.erro === 'codigo') {
+        if (eraGuardado) guardarCodigo('');
+        telaCodigoRevisao(ctx, eraGuardado ? 'O código guardado neste aparelho não vale mais. Digite o código da equipe.' : 'Código da equipe incorreto. Confira o código e digite de novo.');
+        return;
+      }
+      if (k.erro === 'chave') { telaRevisaoErro(ctx, 'O servidor não tem mais a chave que protege os dados deste arquivo. Preencha o formulário desta vez.'); return; }
+      if (k.erro === 'expirado') { telaRevisaoErro(ctx, 'O servidor recusou o pedido porque a data ou a hora deste aparelho parecem erradas. Acerte o relógio do aparelho e escolha o arquivo de novo.'); return; }
+      telaRevisaoFalha(ctx, codigo, eraGuardado, 'Não foi possível buscar no servidor a chave que abre os dados deste arquivo. Confira a internet e tente de novo.');
+    });
+  }
+  function telaRevisaoFalha(ctx, codigo, eraGuardado, texto) {
+    dlgMostrar('Proposta anterior', [par(texto, 'dlg-warn')], [
+      botao('Tentar de novo', '', function () { buscarChaveRevisao(ctx, codigo, eraGuardado); }),
+      botao('Fechar', 'primary', dlgFechar, true)]);
+  }
+  /* daMemoria: a chave veio do aparelho. Se ela não abre o arquivo, a página a descarta e busca a do servidor uma vez. */
+  function abrirComChave(ctx, chave, daMemoria) {
+    L.abrirSelo(ctx.selo, chave).then(function (o) {
+      if (ctxEnvio !== ctx) return;
+      if (o) { telaConfirmarRevisao(ctx, o); return; }
+      if (daMemoria) {
+        guardarChave(ctx.kid, '');
+        var guardado = lerCodigo();
+        if (guardado) buscarChaveRevisao(ctx, guardado, true); else telaCodigoRevisao(ctx);
+        return;
+      }
+      telaRevisaoErro(ctx, 'Não foi possível abrir os dados deste arquivo: eles foram alterados depois de gerados. Preencha o formulário desta vez.');
     });
   }
   function telaConfirmarRevisao(ctx, o) {
@@ -2548,7 +2639,6 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   }
   function aplicarRevisao(ctx, o, nova) {
     if (ctxEnvio !== ctx) return;
-    if (ctx.codigoDigitado && !lerCodigo()) guardarCodigo(ctx.codigoDigitado);
     var novo = fundir(o.estado);
     novo.exemplo = false; novo.cliente.revisao = nova; novo.cliente.data = L.defaultState().cliente.data;
     state = novo; lastBuf = null; lastSig = '';
