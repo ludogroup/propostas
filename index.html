@@ -425,6 +425,9 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
       /* registroDownload: com true, "Baixar PDF" só entrega o arquivo depois de registrar a proposta no Notion.
          Com false (saída de emergência, se o servidor ficar fora do ar), o PDF é baixado direto, sem registro e sem os dados para revisão. */
       registroDownload: true,
+      /* selo: liga os dados para revisão dentro do PDF. Desligado em 04/12/2026 até a chave própria do servidor entrar no ar:
+         a primeira versão cifrava os dados com o código da equipe, e um PDF nas mãos de terceiros permitiria testar códigos fora do servidor. */
+      selo: false,
       web: 'https://ludogroup.github.io/propostas/',
       notionBanco: 'https://app.notion.com/p/42458512ccb1813eb942de92891323df',
       notionNome: 'Propostas enviadas'
@@ -1631,7 +1634,7 @@ dialog.dlg::backdrop { background: rgba(6, 12, 23, .55); }
   /* Cifra os dados do formulário. Promise com o texto que vai no PDF, ou com '' quando o navegador não tem como cifrar (o PDF sai sem os dados). */
   function selar(st, codigo, agora) {
     var c = cripto();
-    if (!c || !codigoLimpo(codigo)) return Promise.resolve('');
+    if (!RULES.envio.selo || !c || !codigoLimpo(codigo)) return Promise.resolve('');
     try {
       var sal = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
       var dados = new TextEncoder().encode(JSON.stringify({ v: 1, tabela: RULES.versao, em: new Date(agora == null ? Date.now() : agora).toISOString(), estado: st }));
